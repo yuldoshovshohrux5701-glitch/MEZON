@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<!-- Avtomatik yigilgan fayl (webapp\build-single.ps1). Qolda tahrirlamang. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f8">
+<meta name="color-scheme" content="light dark">
+<title>Ishga Tayyor</title>
+<style>
+/* ==========================================================================
+   Ishga Tayyor — Telegram Mini App
+   Dizayn tizimi: ultramarin + laym, yumshoq kartalar, yorug' va qorong'i rejim
+   ========================================================================== */
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --r-xl: 28px;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 76px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* yorug' rejim */
+  --bg: #f3f4f8;
+  --bg-rgb: 243, 244, 248;
+  --bg-outer: #e4e7f0;
+  --surface: #ffffff;
+  --surface-rgb: 255, 255, 255;
+  --surface-2: #eceef5;
+  --ink: #0f1226;
+  --ink-2: #4b5169;
+  --ink-3: #8a90a6;
+  --line: rgba(15, 18, 38, .08);
+  --primary: #3355ff;
+  --primary-soft: #e7ebff;
+  --btn: #3355ff;
+  --btn-ink: #ffffff;
+  --ok: #0e9f6e;
+  --ok-soft: #dcf5ea;
+  --warn: #b7791f;
+  --warn-soft: #fff0d3;
+  --bad: #d92d20;
+  --bad-soft: #fde4e1;
+  --lime: #c8f560;
+  --lime-ink: #18230a;
+  --shadow: 0 1px 2px rgba(15, 18, 38, .04), 0 10px 28px -14px rgba(15, 18, 38, .16);
+  --shadow-lg: 0 18px 44px -16px rgba(15, 18, 38, .30);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0a0c14;
+  --bg-rgb: 10, 12, 20;
+  --bg-outer: #05060b;
+  --surface: #141828;
+  --surface-rgb: 20, 24, 40;
+  --surface-2: #1d2236;
+  --ink: #f1f3fb;
+  --ink-2: #b1b7ce;
+  --ink-3: #7b82a0;
+  --line: rgba(255, 255, 255, .08);
+  --primary: #8ea2ff;
+  --primary-soft: rgba(142, 162, 255, .16);
+  --btn: #c8f560;
+  --btn-ink: #16210a;
+  --ok: #3ddc97;
+  --ok-soft: rgba(61, 220, 151, .14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, .14);
+  --bad: #ff8a80;
+  --bad-soft: rgba(255, 138, 128, .14);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 28px -14px rgba(0, 0, 0, .6);
+  --shadow-lg: 0 18px 44px -16px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+/* ---------- asos ---------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; text-align: inherit; }
+a { color: var(--primary); text-decoration: none; }
+svg { display: block; }
+code { font-family: var(--mono); font-size: .88em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+[hidden] { display: none !important; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+#app {
+  position: relative;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+}
+@media (min-width: 560px) {
+  body {
+    background:
+      radial-gradient(1100px 560px at 12% -10%, rgba(51, 85, 255, .16), transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, rgba(200, 245, 96, .20), transparent 60%),
+      var(--bg-outer);
+  }
+  #app { box-shadow: 0 0 0 1px var(--line), 0 40px 90px -40px rgba(15, 18, 38, .45); }
+}
+
+#view { padding: 6px 16px 32px; outline: none; }
+body.has-tabbar #view { padding-bottom: calc(var(--tabbar-h) + 30px + var(--safe-b)); }
+
+/* ---------- animatsiya ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes pulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.5); opacity: 0; } }
+.rise { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
+.no-anim .rise { animation: none; }
+.no-anim .ring-fg { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- matn ---------- */
+.h1 { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
+.h2 { font-size: 20px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.h3 { font-size: 16px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.muted { color: var(--ink-2); }
+.hint { color: var(--ink-3); }
+.small { font-size: 13px; }
+.xs { font-size: 12px; }
+.center { text-align: center; }
+.stack > * + * { margin-top: 12px; }
+.row { display: flex; align-items: center; gap: 12px; }
+.between { justify-content: space-between; }
+.grow { flex: 1; min-width: 0; }
+.sec { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 2px 12px; }
+.sec .h2 { font-size: 18px; }
+.link { color: var(--primary); font-weight: 700; font-size: 14px; padding: 6px 2px; }
+.count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 6px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 700; vertical-align: 2px; }
+
+/* ---------- yuqori panel ---------- */
+#topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px;
+  padding: calc(10px + var(--safe-t)) 12px 10px;
+  background: rgba(var(--bg-rgb), .86);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+#topbar .ttl { text-align: center; font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
+.iconbtn {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.iconbtn:active { transform: scale(.93); }
+
+/* ---------- tugmalar ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 54px; padding: 0 22px; border-radius: var(--r-md);
+  background: var(--btn); color: var(--btn-ink);
+  font-weight: 700; font-size: 16px; letter-spacing: -.01em;
+  box-shadow: 0 12px 26px -14px var(--btn);
+  transition: transform .14s var(--ease), opacity .2s, box-shadow .2s;
+}
+.btn:active { transform: scale(.975); }
+.btn[disabled] { opacity: .42; pointer-events: none; box-shadow: none; }
+.btn.block { display: flex; width: 100%; }
+.btn.soft { background: var(--primary-soft); color: var(--primary); box-shadow: none; }
+.btn.ghost { background: transparent; color: var(--ink-2); box-shadow: none; border: 1px solid var(--line); }
+.btn.lime { background: var(--lime); color: var(--lime-ink); box-shadow: 0 12px 26px -14px rgba(200, 245, 96, .9); }
+.btn.sm { min-height: 42px; padding: 0 16px; font-size: 14px; border-radius: 13px; }
+.btn.danger { background: var(--bad-soft); color: var(--bad); box-shadow: none; }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+
+/* ---------- chip ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px;
+  border-radius: 99px; background: var(--surface-2); color: var(--ink-2);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.brand { background: var(--primary-soft); color: var(--primary); }
+.chip.lime { background: var(--lime); color: var(--lime-ink); }
+.chip.outline { background: transparent; border: 1.5px dashed var(--ink-3); color: var(--ink-2); }
+button.chip {
+  min-height: 42px; padding: 0 16px; font-size: 15px; border: 1.5px solid transparent;
+  transition: background .18s, color .18s, border-color .18s, transform .12s;
+}
+button.chip:active { transform: scale(.95); }
+button.chip[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+/* ---------- kartalar ---------- */
+.card {
+  display: block; width: 100%; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 16px; box-shadow: var(--shadow);
+}
+.card.flat { box-shadow: none; }
+.tile {
+  flex: none; width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--ink-2);
+}
+.tile.brand { background: var(--primary-soft); color: var(--primary); }
+.tile.ok { background: var(--ok-soft); color: var(--ok); }
+.tile.warn { background: var(--warn-soft); color: var(--warn); }
+.tile.lime { background: var(--lime); color: var(--lime-ink); }
+
+.hero {
+  position: relative; overflow: hidden; border-radius: var(--r-xl); padding: 20px; color: #fff;
+  background: linear-gradient(145deg, #141b4d 0%, #2437c9 60%, #3355ff 100%);
+  box-shadow: var(--shadow-lg);
+}
+.hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.hero::before { width: 240px; height: 240px; right: -80px; top: -100px; background: radial-gradient(circle, rgba(200, 245, 96, .34), transparent 65%); }
+.hero::after { width: 190px; height: 190px; left: -70px; bottom: -100px; background: radial-gradient(circle, rgba(255, 255, 255, .16), transparent 65%); }
+.hero > * { position: relative; z-index: 1; }
+.hero .eyebrow { display: block; font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; opacity: .72; margin-bottom: 6px; }
+.hero-title { color: #fff; }
+.hero-sub { margin-top: 6px; font-size: 14.5px; line-height: 1.45; color: rgba(255, 255, 255, .82); }
+.hero .btn { margin-top: 18px; }
+
+/* ---------- halqa va chiziq ---------- */
+.ring { position: relative; flex: none; display: grid; place-items: center; }
+.ring svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(255, 255, 255, .18); }
+.ring.surf .ring-bg { stroke: var(--surface-2); }
+.ring-fg { fill: none; stroke: url(#gRing); stroke-linecap: round; transition: stroke-dashoffset 1.2s var(--ease); }
+.ring .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .val b { font-size: 28px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ring .val small { margin-top: 3px; font-size: 11px; font-weight: 600; opacity: .7; }
+.bar { height: 9px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--primary), var(--lime)); transition: width 1s var(--ease); }
+
+/* ---------- avatar ---------- */
+.avatar {
+  --s: 44px; position: relative; flex: none; width: var(--s); height: var(--s); border-radius: 50%;
+  display: grid; place-items: center; overflow: hidden; color: #fff; font-weight: 800;
+  font-size: calc(var(--s) * .36); letter-spacing: .02em;
+  background: linear-gradient(135deg, #3355ff, #7c93ff);
+}
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.avatar-btn { border-radius: 50%; box-shadow: 0 0 0 3px var(--surface), var(--shadow); }
+
+/* ---------- forma ---------- */
+.field label { display: block; margin: 0 2px 8px; font-weight: 700; font-size: 14px; }
+.field-foot { display: flex; justify-content: space-between; align-items: center; margin: 8px 2px 0; }
+textarea, input[type="text"], input[type="url"] {
+  display: block; width: 100%; padding: 14px 16px; border: 1.5px solid transparent; border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+  font-size: 16px; line-height: 1.5; outline: none; resize: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+textarea:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+textarea[readonly], input[readonly] { opacity: .75; }
+textarea.code { font-family: var(--mono); font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; }
+::placeholder { color: var(--ink-3); }
+
+/* ---------- pastki dock (yopishqoq tugmalar) ---------- */
+#dock { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 45; pointer-events: none; }
+#dock .dock-in {
+  pointer-events: auto; padding: 30px 16px calc(14px + var(--safe-b));
+  background: linear-gradient(to top, var(--bg) 64%, rgba(var(--bg-rgb), 0));
+}
+.dock-cap { margin-top: 10px; text-align: center; font-size: 12px; color: var(--ink-3); }
+
+/* ---------- tab panel ---------- */
+#tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 480px; padding: 0 14px calc(12px + var(--safe-b)); z-index: 40; pointer-events: none; }
+#tabbar .tabs {
+  pointer-events: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; border-radius: 26px;
+  background: rgba(var(--surface-rgb), .88);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid var(--line); box-shadow: var(--shadow-lg);
+}
+.tab {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 8px; border-radius: 20px;
+  color: var(--ink-3); font-size: 11px; font-weight: 700; transition: background .2s, color .2s;
+}
+.tab[aria-current="page"] { color: var(--primary); background: var(--primary-soft); }
+.tab:active { transform: scale(.96); }
+
+/* ---------- toast va konfetti ---------- */
+#toast {
+  position: fixed; left: 50%; bottom: calc(112px + var(--safe-b)); z-index: 100; max-width: min(420px, 90vw);
+  padding: 12px 18px; border-radius: 14px; background: var(--ink); color: var(--bg);
+  font-size: 14px; font-weight: 600; text-align: center; box-shadow: var(--shadow-lg);
+  opacity: 0; transform: translate(-50%, 16px); pointer-events: none;
+  transition: opacity .25s, transform .3s var(--ease);
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+.burst { position: fixed; left: 50%; top: 42%; width: 0; height: 0; pointer-events: none; z-index: 120; }
+.burst i { position: absolute; width: 9px; height: 9px; border-radius: 3px; background: var(--c); animation: fly .95s var(--ease) forwards; }
+@keyframes fly { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+
+/* ==========================================================================
+   Ekranlar
+   ========================================================================== */
+
+/* ---- Xush kelibsiz ---- */
+.hero-welcome { padding: 22px 20px 12px; }
+.hero-welcome .h1 { margin-top: 14px; color: #fff; font-size: 34px; }
+.path-art { width: 100%; height: auto; margin-top: 10px; }
+.path-art text { fill: rgba(255, 255, 255, .85); font: 600 12px var(--font); }
+.steps { margin-top: 22px; display: grid; gap: 10px; }
+.steps li { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); }
+.steps li .tile { background: var(--primary-soft); color: var(--primary); }
+.steps b { display: block; font-size: 15.5px; letter-spacing: -.01em; }
+.steps span:not(.tile) { display: block; margin-top: 1px; font-size: 13.5px; color: var(--ink-2); line-height: 1.35; }
+
+/* ---- Bosh sahifa ---- */
+.greet { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px 18px; }
+.next { display: flex; align-items: center; gap: 14px; text-align: left; }
+.next b { display: block; font-size: 16px; letter-spacing: -.01em; }
+.next .grow > span { display: block; margin-top: 2px; }
+.next > svg { color: var(--ink-3); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.stat { padding: 14px 12px 12px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.stat b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.hscroll { display: flex; gap: 12px; margin: 0 -16px; padding: 4px 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll > * { flex: 0 0 76%; scroll-snap-align: start; }
+.minijob { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; min-height: 164px; }
+.minijob b { font-size: 15.5px; line-height: 1.25; letter-spacing: -.01em; }
+.minijob .chip { margin-top: auto; }
+.logo {
+  flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: #fff;
+  font-weight: 800; font-size: 18px; background: linear-gradient(135deg, var(--c1, #3355ff), var(--c2, #7c93ff));
+}
+
+/* ---- Yuklanish ---- */
+.loader { min-height: 62vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 6px; }
+.orb { position: relative; width: 92px; height: 92px; margin-bottom: 28px; }
+.orb i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--primary); animation: pulse 2s var(--ease) infinite; }
+.orb i:nth-child(2) { animation-delay: .65s; }
+.orb i:nth-child(3) { animation-delay: 1.3s; }
+.orb::after { content: ""; position: absolute; inset: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--lime)); }
+.lsteps { margin-top: 22px; display: grid; gap: 10px; text-align: left; }
+.lsteps li { display: flex; align-items: center; gap: 10px; color: var(--ink-3); font-weight: 600; transition: color .3s; }
+.lsteps li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; transition: all .3s; }
+.lsteps li.on { color: var(--ink); }
+.lsteps li.on::before { border-color: var(--primary); background: var(--primary-soft); }
+.lsteps li.done { color: var(--ok); }
+.lsteps li.done::before { background: var(--ok); border-color: var(--ok); }
+
+/* ---- Tahlil natijasi ---- */
+.score-card .h2 { margin-top: 8px; }
+.gaps { display: grid; gap: 10px; }
+.gap { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
+.gap b { display: block; font-size: 15.5px; }
+.gap .grow span { font-size: 13px; color: var(--ink-3); }
+.kv { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+.kv + .kv { border-top: 1px solid var(--line); }
+.kv span { color: var(--ink-2); }
+.kv b { font-variant-numeric: tabular-nums; }
+
+/* ---- Reja ---- */
+.plan-sum .bar { margin-top: 7px; }
+.path { position: relative; margin-top: 18px; }
+.stage { position: relative; padding-left: 46px; padding-bottom: 14px; }
+.stage::before { content: ""; position: absolute; left: 15px; top: 40px; bottom: -4px; width: 2px; background: repeating-linear-gradient(to bottom, var(--ink-3) 0 4px, transparent 4px 9px); opacity: .45; }
+.stage.done::before { background: var(--ok); opacity: .55; }
+.stage:last-child::before { display: none; }
+.node {
+  position: absolute; left: 0; top: 12px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 2px solid var(--line); color: var(--ink-3); font-size: 13px; font-weight: 800;
+}
+.stage.done .node { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+.stage.active .node { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 0 6px var(--primary-soft); }
+.stage.final .node { background: var(--surface-2); color: var(--ink-3); }
+.stage.final.ready .node { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+.stage-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 14px 14px 16px; text-align: left; }
+.stage-head .grow b { display: block; font-size: 16.5px; letter-spacing: -.01em; }
+.stage-head .grow span { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-3); }
+.stage-head > svg { color: var(--ink-3); transition: transform .25s var(--ease); }
+.stage.open .stage-head > svg { transform: rotate(90deg); }
+.stage-card { padding: 0; overflow: hidden; }
+.stage-body { padding: 2px 16px 16px; }
+.stage-body h4 { margin: 16px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.stage-body p { color: var(--ink-2); font-size: 14.5px; }
+.res { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-top: 8px; border-radius: 14px; background: var(--surface-2); color: var(--ink); }
+.res .tile { width: 38px; height: 38px; border-radius: 12px; background: var(--surface); }
+.res b { display: block; font-size: 14.5px; line-height: 1.25; }
+.res span:not(.tile) { font-size: 12px; color: var(--ink-3); }
+.res > svg:last-child { color: var(--ink-3); }
+.tk { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; margin-top: 8px; border-radius: 14px; background: var(--surface-2); text-align: left; }
+.tk .dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--ink-3); color: transparent; }
+.tk.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+.tk b { display: block; font-size: 14.5px; }
+.tk .grow span { font-size: 12.5px; color: var(--ink-3); }
+.tk > svg { color: var(--ink-3); }
+
+/* ---- Topshiriq ---- */
+.task-head { display: grid; gap: 12px; margin-bottom: 4px; }
+.brief { font-size: 15.5px; line-height: 1.55; color: var(--ink); }
+.crit li { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; font-size: 14.5px; line-height: 1.4; }
+.crit .mark { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); color: transparent; }
+.crit li.ok .mark { background: var(--ok); border-color: var(--ok); color: #fff; }
+.crit li.bad .mark { background: var(--bad); border-color: var(--bad); color: #fff; }
+.crit li small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-3); }
+.result { margin-top: 14px; animation: pop .4s var(--ease) both; }
+.result.pass { border-color: var(--ok); background: linear-gradient(180deg, var(--ok-soft), var(--surface) 70%); }
+.result.fail { border-color: var(--warn); }
+.result .tile { width: 42px; height: 42px; }
+.gain { display: inline-flex; margin-top: 10px; }
+
+/* ---- Real topshiriqlar ---- */
+.notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-md); background: var(--warn-soft); color: var(--warn); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.job { display: block; text-align: left; margin-top: 12px; }
+.job .row { align-items: flex-start; }
+.job b { display: block; font-size: 16.5px; line-height: 1.25; letter-spacing: -.01em; }
+.job .chips { margin-top: 12px; }
+.deliver li { display: flex; gap: 10px; padding: 7px 0; font-size: 14.5px; }
+.deliver li svg { flex: none; color: var(--ok); margin-top: 1px; }
+
+/* ---- Profil ---- */
+.prof { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 0 6px; }
+.prof .avatar { box-shadow: 0 0 0 4px var(--surface), var(--shadow-lg); }
+.prof .h1 { margin-top: 14px; font-size: 26px; }
+.prof .chips { margin-top: 12px; justify-content: center; }
+.xp li { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.xp li + li { border-top: 1px solid var(--line); }
+.xp b { display: block; font-size: 15px; line-height: 1.3; }
+.xp .grow span { font-size: 12.5px; color: var(--ink-3); }
+.rows { padding: 4px 16px; }
+.rowitem { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 0; text-align: left; }
+.rowitem + .rowitem { border-top: 1px solid var(--line); }
+.rowitem b { font-size: 15.5px; }
+.rowitem .grow span { display: block; font-size: 13px; color: var(--ink-3); }
+.rowitem > svg:last-child { color: var(--ink-3); }
+.rowitem.danger b, .rowitem.danger .tile { color: var(--bad); }
+.empty { text-align: center; padding: 26px 16px; }
+.empty .tile { margin: 0 auto 12px; width: 56px; height: 56px; border-radius: 20px; }
+.empty p { margin-top: 6px; color: var(--ink-2); }
+.foot-note { margin: 22px 8px 0; text-align: center; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+
+/* ---- Rezyume ---- */
+.choice { display: flex; align-items: center; gap: 14px; text-align: left; margin-top: 12px; padding: 18px; }
+.choice b { display: block; font-size: 17px; letter-spacing: -.01em; }
+.choice .grow span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--ink-2); }
+.choice > svg:last-child { color: var(--ink-3); }
+.chat { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 12px; }
+.msg { max-width: 86%; padding: 12px 15px; border-radius: 20px; font-size: 15.5px; line-height: 1.42; animation: pop .35s var(--ease) both; }
+.msg.bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; box-shadow: var(--shadow); }
+.msg.me { align-self: flex-end; background: var(--btn); color: var(--btn-ink); font-weight: 600; border-bottom-right-radius: 6px; }
+.typing { display: inline-flex; gap: 5px; padding: 15px 16px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); animation: blink 1.1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; }
+.typing i:nth-child(3) { animation-delay: .3s; }
+.composer { display: flex; align-items: flex-end; gap: 10px; }
+.composer .send { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: var(--btn-ink); box-shadow: 0 12px 26px -14px var(--btn); }
+.composer .send[disabled] { opacity: .4; pointer-events: none; }
+.composer input, .composer textarea { box-shadow: var(--shadow); }
+.dock-chips { max-height: 38vh; overflow-y: auto; padding-bottom: 12px; }
+.rfield + .rfield { margin-top: 18px; }
+.rfield > label { display: block; margin: 0 2px 10px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+
+/* ---- kichik ekran ---- */
+@media (max-width: 360px) {
+  .h1 { font-size: 27px; }
+  .hero-welcome .h1 { font-size: 30px; }
+  .stat b { font-size: 23px; }
+}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c93ff"/>
+      <stop offset="1" stop-color="#c8f560"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div id="app">
+  <header id="topbar" hidden></header>
+  <main id="view" tabindex="-1"></main>
+  <nav id="tabbar" aria-label="Asosiy menyu" hidden></nav>
+  <div id="dock"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:24px;font-family:sans-serif">Ilova ishlashi uchun JavaScript yoqilgan bo'lishi kerak.</p></noscript>
+
+<script>
+/* ==========================================================================
+   Ishga Tayyor — ma'lumotlar: ko'nikmalar lug'ati, o'quv rejalari, topshiriqlar.
+   Hozircha hammasi shu faylda. Keyingi bosqichda serverga (baza) ko'chiriladi.
+   Matnlarda {{kod}} belgisi <code> sifatida ko'rsatiladi.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var A = (window.App = window.App || {});
+  var D = (A.data = {});
+
+  D.APP = { name: "Ishga Tayyor", version: "0.1" };
+
+  D.LEVELS = [
+    { v: 0, t: "Tajribam yo'q" },
+    { v: 0.5, t: "6 oygacha" },
+    { v: 1, t: "6 oy – 1 yil" },
+    { v: 2, t: "1 – 3 yil" }
+  ];
+
+  D.TRACKS = [
+    { id: "backend", name: "Backend", skills: ["python", "sql", "git", "rest", "linux", "docker", "nodejs", "english"] },
+    { id: "frontend", name: "Frontend", skills: ["htmlcss", "javascript", "typescript", "react", "git", "rest", "english"] },
+    { id: "fullstack", name: "Fullstack", skills: ["htmlcss", "javascript", "react", "nodejs", "sql", "git", "rest", "docker", "english"] },
+    { id: "mobile", name: "Mobil", skills: ["kotlin", "swift", "flutter", "git", "rest", "english"] },
+    { id: "data", name: "Data / SI", skills: ["python", "sql", "git", "linux", "algorithms", "english"] },
+    { id: "qa", name: "QA", skills: ["testing", "sql", "git", "rest", "linux", "agile", "english"] }
+  ];
+
+  /* ---------- Ko'nikmalar lug'ati ----------
+     al   — vakansiya/rezyume matnidan izlanadigan so'zlar (regex bo'laklari)
+     rank — o'rganish tartibi (kichigi avval)
+     doc  — o'quv rejasi tayyor bo'lmagan ko'nikma uchun rasmiy qo'llanma */
+  D.SKILLS = [
+    { id: "htmlcss", name: "HTML/CSS", rank: 1, al: ["html5?", "css3?", "sass", "scss", "верстк\\w*", "verstka", "vyorstka"] },
+    { id: "git", name: "Git/GitHub", rank: 2, al: ["git", "github", "gitlab", "bitbucket"] },
+    { id: "linux", name: "Linux", rank: 3, al: ["linux", "ubuntu", "bash", "unix", "terminal\\w*", "shell", "терминал\\w*", "buyruq qatori"] },
+    { id: "python", name: "Python", rank: 4, al: ["python3?", "питон", "пайтон"] },
+    { id: "javascript", name: "JavaScript", rank: 5, al: ["javascript", "java script", "js", "ecmascript", "es6", "жаваскрипт", "джаваскрипт"] },
+    { id: "sql", name: "SQL", rank: 6, al: ["sql", "mysql", "postgres(?:ql)?", "sqlite", "mssql", "ms sql", "баз[аы] данных", "ma'lumotlar baza\\w*"] },
+    { id: "rest", name: "REST API", rank: 7, al: ["rest(?:ful)?(?:\\s*api)?", "web\\s*api", "openapi", "swagger", "api", "graphql"] },
+    { id: "typescript", name: "TypeScript", rank: 8, al: ["typescript", "тайпскрипт"] },
+    { id: "react", name: "React", rank: 9, al: ["react(?:\\.?js)?", "реакт"] },
+    { id: "nodejs", name: "Node.js", rank: 10, al: ["node(?:\\.?js)?", "express(?:\\.?js)?", "nest(?:\\.?js)?"] },
+    { id: "docker", name: "Docker", rank: 11, al: ["docker(?:file|-compose)?", "konteyner\\w*", "контейнер\\w*"] },
+    { id: "english", name: "Ingliz tili", rank: 12, al: ["english", "ingliz(?:\\s+tili)?", "inglizcha", "английск\\w*", "ielts", "toefl"] },
+    { id: "vue", name: "Vue.js", rank: 9, al: ["vue(?:\\.?js)?"], doc: "https://vuejs.org/guide/introduction.html" },
+    { id: "angular", name: "Angular", rank: 9, al: ["angular(?:js)?"], doc: "https://angular.dev/overview" },
+    { id: "django", name: "Django", rank: 7, al: ["django"], doc: "https://docs.djangoproject.com/en/stable/intro/tutorial01/" },
+    { id: "fastapi", name: "FastAPI", rank: 7, al: ["fastapi"], doc: "https://fastapi.tiangolo.com/tutorial/" },
+    { id: "java", name: "Java", rank: 5, al: ["java", "spring(?:\\s*boot)?"], doc: "https://dev.java/learn/" },
+    { id: "csharp", name: "C# / .NET", rank: 5, al: ["c#", "\\.net", "asp\\.net", "dotnet", "c sharp"], doc: "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/" },
+    { id: "php", name: "PHP", rank: 5, al: ["php", "laravel"], doc: "https://www.php.net/manual/en/getting-started.php" },
+    { id: "kotlin", name: "Kotlin", rank: 6, al: ["kotlin"], doc: "https://kotlinlang.org/docs/getting-started.html" },
+    { id: "swift", name: "Swift", rank: 6, al: ["swift", "swiftui", "ios"], doc: "https://docs.swift.org/swift-book/" },
+    { id: "flutter", name: "Flutter", rank: 6, al: ["flutter", "dart"], doc: "https://docs.flutter.dev" },
+    { id: "golang", name: "Go", rank: 5, al: ["golang"], doc: "https://go.dev/tour/" },
+    { id: "cpp", name: "C++", rank: 5, al: ["c\\+\\+"], doc: "https://www.learncpp.com" },
+    { id: "mongodb", name: "MongoDB", rank: 8, al: ["mongo(?:db)?"], doc: "https://learn.mongodb.com" },
+    { id: "kubernetes", name: "Kubernetes", rank: 13, al: ["kubernetes", "k8s"], doc: "https://kubernetes.io/docs/tutorials/kubernetes-basics/" },
+    { id: "aws", name: "Bulut (AWS/Azure)", rank: 13, al: ["aws", "azure", "gcp", "google cloud"], doc: "https://aws.amazon.com/getting-started/" },
+    { id: "cicd", name: "CI/CD", rank: 12, al: ["ci\\/cd", "ci-cd", "jenkins", "github actions", "gitlab ci"], doc: "https://docs.github.com/en/actions/quickstart" },
+    { id: "testing", name: "Testlash", rank: 10, al: ["testing", "unit[\\s-]?tests?", "pytest", "jest", "testlash", "тестирован\\w*", "qa"], doc: "https://docs.pytest.org/en/stable/getting-started.html" },
+    { id: "agile", name: "Agile/Scrum", rank: 14, al: ["agile", "scrum", "kanban", "jira"], doc: "https://scrumguides.org" },
+    { id: "algorithms", name: "Algoritmlar", rank: 8, al: ["algoritm\\w*", "data\\s+structures?", "ma'lumotlar\\s+tuzilma\\w*", "алгоритм\\w*", "leetcode"], doc: "https://visualgo.net" }
+  ];
+  D._byId = {};
+  D.SKILLS.forEach(function (s) { D._byId[s.id] = s; });
+  D.skill = function (id) { return D._byId[id] || { id: id, name: id, rank: 99, al: [] }; };
+
+  /* Rezyume qurilganda taklif qilinadigan keng tarqalgan ko'nikmalar */
+  D.COMMON = ["python", "javascript", "typescript", "react", "htmlcss", "sql", "git", "docker", "linux", "rest", "nodejs", "english",
+    "django", "fastapi", "java", "csharp", "php", "kotlin", "swift", "flutter", "testing", "algorithms", "agile"];
+
+  /* ---------- yordamchi tekshiruvlar ---------- */
+  function sentences(a) { return (a.match(/[^.!?\n]+[.!?]+/g) || []).length; }
+  function count(a, re) { return (a.match(re) || []).length; }
+  function repoUrl(a) { return /^https?:\/\/(www\.)?(github\.com|gitlab\.com|bitbucket\.org)\/[\w.-]+\/[\w.-]+(\/\S*)?$/i.test(a.trim()); }
+  D.util = { sentences: sentences, repoUrl: repoUrl };
+
+  /* ---------- O'quv rejalari va topshiriqlar ----------
+     type: code | text | link.  Mezonlar kalit so'zlar bo'yicha tekshiriladi (namuna rejim);
+     keyingi bosqichda bu joyni SI tekshiruvi egallaydi. */
+  D.KB = {
+
+    python: {
+      why: "Backend, avtomatlashtirish va ma'lumotlar bilan ishlash vakansiyalarining ko'pida Python so'raladi. Uni bilish eng ko'p eshiklarni ochadi.",
+      hours: 20,
+      resources: [
+        { t: "Python rasmiy qo'llanmasi", u: "https://docs.python.org/3/tutorial/", k: "Hujjat", l: "EN" },
+        { t: "CS50P — Python kursi (Harvard)", u: "https://cs50.harvard.edu/python/", k: "Video kurs", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "python-1", title: "Unli harflarni sanash", mins: 15, type: "code", min: 30,
+          brief: "{{count_vowels(text)}} funksiyasini yozing. U matndagi unli harflar (a, e, i, o, u) sonini qaytarsin. Katta va kichik harflar farqlanmasin.\nMasalan: {{count_vowels('Salom Dunyo')}} natijasi 4 bo'lishi kerak.",
+          criteria: [
+            { t: "Funksiya {{count_vowels}} nomi bilan e'lon qilingan", re: /def\s+count_vowels\s*\(/i, hint: "def count_vowels(text): ko'rinishida boshlang." },
+            { t: "Unli harflar to'plami ishlatilgan", re: /aeiou|['"]a['"]\s*,\s*['"]e['"]/i, hint: "Unlilarni \"aeiou\" kabi qatorda saqlang." },
+            { t: "Katta-kichik harf farqlanmaydi", re: /\.(lower|upper|casefold)\s*\(/, hint: "text.lower() dan foydalaning." },
+            { t: "Natija {{return}} bilan qaytariladi", re: /\breturn\b/, hint: "Hisoblangan sonni return qiling." }
+          ]
+        },
+        {
+          id: "python-2", title: "So'zlar chastotasi", mins: 20, type: "code", min: 40,
+          brief: "{{word_count(text)}} funksiyasini yozing: matndagi har bir so'z necha marta uchrashini lug'at (dict) ko'rinishida qaytarsin.\nMasalan, 'a b a' matni uchun 'a' — 2 marta, 'b' — 1 marta.",
+          criteria: [
+            { t: "Funksiya {{word_count}} nomi bilan e'lon qilingan", re: /def\s+word_count\s*\(/i, hint: "def word_count(text): ko'rinishida boshlang." },
+            { t: "Matn so'zlarga ajratilgan ({{split}})", re: /\.split\s*\(/, hint: "text.split() so'zlar ro'yxatini beradi." },
+            { t: "Natija lug'atda saqlanadi", re: /\{\s*\}|dict\s*\(|Counter|defaultdict/i, hint: "counts = {} kabi bo'sh lug'at yarating." },
+            { t: "Natija {{return}} bilan qaytariladi", re: /\breturn\b/, hint: "Lug'atni return qiling." }
+          ]
+        }
+      ]
+    },
+
+    javascript: {
+      why: "Veb va hatto server tomonida ham eng keng tarqalgan til. Frontend vakansiyalarining deyarli hammasida shart.",
+      hours: 25,
+      resources: [
+        { t: "JavaScript.info — zamonaviy qo'llanma", u: "https://javascript.info", k: "Darslik", l: "EN" },
+        { t: "MDN: JavaScript Guide", u: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide", k: "Hujjat", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "javascript-1", title: "Massiv yig'indisi", mins: 15, type: "code", min: 25,
+          brief: "{{sum(arr)}} funksiyasini yozing: massivdagi barcha sonlar yig'indisini qaytarsin.\nMasalan: {{sum([1, 2, 3])}} natijasi 6 bo'lishi kerak.",
+          criteria: [
+            { t: "Funksiya {{sum}} nomi bilan yozilgan", re: /(function\s+sum\s*\(|(const|let|var)\s+sum\s*=)/, hint: "function sum(arr) { ... } ko'rinishida boshlang." },
+            { t: "Yig'indi hisoblangan ({{reduce}} yoki sikl)", re: /(\.reduce\s*\(|\bfor\s*\(|\bfor\s+of\b|\bwhile\s*\(|forEach|\+=)/, hint: "arr.reduce(...) yoki for sikli ishlating." },
+            { t: "Natija qaytariladi", re: /(\breturn\b|=>\s*[^{\s])/, hint: "Natijani return qiling." }
+          ]
+        },
+        {
+          id: "javascript-2", title: "Takrorlarni olib tashlash", mins: 20, type: "code", min: 30,
+          brief: "{{unique(arr)}} funksiyasini yozing: massivdan takrorlanuvchi elementlarni olib tashlab, yangi massiv qaytarsin.\nMasalan: {{unique([1, 2, 2, 3, 1])}} natijasi [1, 2, 3] bo'lishi kerak.",
+          criteria: [
+            { t: "Funksiya {{unique}} nomi bilan yozilgan", re: /(function\s+unique\s*\(|(const|let|var)\s+unique\s*=)/, hint: "function unique(arr) { ... } ko'rinishida boshlang." },
+            { t: "Takrorlar {{Set}} yoki {{filter}} bilan yo'qotilgan", re: /(new\s+Set|\.filter\s*\(|indexOf|includes\s*\()/, hint: "[...new Set(arr)] eng qisqa yo'l." },
+            { t: "Natija qaytariladi", re: /(\breturn\b|=>\s*[^{\s])/, hint: "Natijani return qiling." }
+          ]
+        }
+      ]
+    },
+
+    typescript: {
+      why: "Katta jamoalar JavaScript o'rniga tobora ko'proq TypeScript tanlamoqda: xatolar kod yozilayotganda topiladi.",
+      hours: 12,
+      resources: [
+        { t: "TypeScript Handbook", u: "https://www.typescriptlang.org/docs/handbook/intro.html", k: "Hujjat", l: "EN" },
+        { t: "5 daqiqada TypeScript", u: "https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html", k: "Tezkor kirish", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "typescript-1", title: "Interfeys yozish", mins: 20, type: "code", min: 60,
+          brief: "{{User}} interfeysini yozing: {{id}} (number), {{name}} (string) va ixtiyoriy {{email}} (string).\nSo'ng {{User[]}} qabul qilib, ismlar massivini ({{string[]}}) qaytaradigan {{getNames}} funksiyasini yozing.",
+          criteria: [
+            { t: "{{User}} interfeysi yoki turi e'lon qilingan", re: /(interface|type)\s+User\b/, hint: "interface User { ... } ko'rinishida yozing." },
+            { t: "{{email}} ixtiyoriy qilib belgilangan", re: /email\s*\?\s*:\s*string/, hint: "Ixtiyoriy maydon uchun email?: string." },
+            { t: "{{getNames}} massiv turini qabul qiladi", re: /getNames\s*\(\s*\w+\s*:\s*User\s*\[\s*\]/, hint: "getNames(users: User[]) deb yozing." },
+            { t: "Qaytish turi {{string[]}}", re: /\)\s*:\s*string\s*\[\s*\]/, hint: "Funksiya qavsidan keyin : string[] yozing." }
+          ]
+        },
+        {
+          id: "typescript-2", title: "Generic funksiya", mins: 20, type: "code", min: 40,
+          brief: "{{first}} generic funksiyasini yozing: {{T[]}} massivini qabul qilib, birinchi elementni qaytarsin. Massiv bo'sh bo'lsa {{undefined}} qaytarsin.",
+          criteria: [
+            { t: "{{first<T>}} generic sifatida e'lon qilingan", re: /(function\s+first\s*<\s*T\s*>|first\s*=\s*<\s*T\s*>)/, hint: "function first<T>(arr: T[]) ... " },
+            { t: "Parametr turi {{T[]}}", re: /\bT\s*\[\s*\]/, hint: "arr: T[] deb yozing." },
+            { t: "Bo'sh massiv uchun {{undefined}} nazarda tutilgan", re: /undefined/, hint: "Qaytish turi T | undefined bo'lsin." },
+            { t: "Natija qaytariladi", re: /(\breturn\b|=>)/, hint: "Natijani return qiling." }
+          ]
+        }
+      ]
+    },
+
+    react: {
+      why: "Frontend vakansiyalarida React eng ko'p so'raladigan kutubxona. Komponent va holat tushunchasini bilish yetarli boshlang'ich.",
+      hours: 20,
+      resources: [
+        { t: "React rasmiy darslari", u: "https://react.dev/learn", k: "Hujjat", l: "EN" },
+        { t: "React'da o'ylash usuli", u: "https://react.dev/learn/thinking-in-react", k: "Maqola", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "react-1", title: "Hisoblagich komponenti", mins: 20, type: "code", min: 60,
+          brief: "{{Counter}} komponentini yozing: tugma bosilganda ko'rsatilgan son 1 taga oshsin. Holat uchun {{useState}} dan foydalaning.",
+          criteria: [
+            { t: "{{Counter}} komponenti e'lon qilingan", re: /(function\s+Counter|const\s+Counter\s*=)/, hint: "function Counter() { ... }" },
+            { t: "{{useState}} ishlatilgan", re: /useState\s*\(/, hint: "const [count, setCount] = useState(0);" },
+            { t: "Tugmada {{onClick}} bor", re: /onClick\s*=/, hint: "<button onClick={...}> ko'rinishida." },
+            { t: "Holat {{setCount}} kabi funksiya bilan yangilanadi", re: /\bset[A-Z]\w*\s*\(/, hint: "setCount(count + 1) deb yozing." }
+          ]
+        },
+        {
+          id: "react-2", title: "Ro'yxatni ko'rsatish", mins: 20, type: "code", min: 60,
+          brief: "{{NameList}} komponenti props orqali {{names}} massivini olsin va uni {{<ul>}} ichida {{<li>}} elementlari sifatida ko'rsatsin. Har bir element uchun {{key}} bering.",
+          criteria: [
+            { t: "{{NameList}} komponenti yozilgan", re: /NameList/, hint: "function NameList({ names }) { ... }" },
+            { t: "Massiv {{map}} bilan aylantirilgan", re: /\.map\s*\(/, hint: "names.map(name => <li>...</li>)" },
+            { t: "{{<ul>}} va {{<li>}} ishlatilgan", all: [/<ul/, /<li/], hint: "Ro'yxat <ul> ichida, elementlar <li> bo'lsin." },
+            { t: "Har bir elementda {{key}} bor", re: /key\s*=/, hint: "<li key={name}> ko'rinishida." }
+          ]
+        }
+      ]
+    },
+
+    htmlcss: {
+      why: "Veb sahifaning asosi. Frontend ishga kirishdan oldin HTML va CSS'ni mustahkam bilish kerak.",
+      hours: 15,
+      resources: [
+        { t: "MDN: veb dasturlashni o'rganish", u: "https://developer.mozilla.org/en-US/docs/Learn_web_development", k: "Darslik", l: "EN" },
+        { t: "web.dev: CSS kursi", u: "https://web.dev/learn/css", k: "Kurs", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "htmlcss-1", title: "Moslashuvchan karta", mins: 25, type: "code", min: 80,
+          brief: "Karta yarating: rasm, sarlavha va qisqa matn. Telefonda to'liq kenglikda, katta ekranda esa eng ko'pi bilan 360px kenglikda bo'lsin. HTML va CSS kodini birga yozing.",
+          criteria: [
+            { t: "Rasm ({{<img>}}) bor", re: /<img\b/i, hint: "<img src=\"...\" alt=\"...\"> qo'shing." },
+            { t: "Sarlavha ({{<h1>–<h6>}}) bor", re: /<h[1-6]\b/i, hint: "Karta uchun <h2> ishlating." },
+            { t: "Kenglik cheklangan yoki {{@media}} ishlatilgan", re: /(max-width|@media)/i, hint: "max-width: 360px; width: 100%;" },
+            { t: "CSS qoidalari yozilgan", re: /\{[^}]*:[^}]*\}/, hint: ".card { ... } kabi qoida yozing." }
+          ]
+        },
+        {
+          id: "htmlcss-2", title: "Flexbox bilan tugmalar", mins: 20, type: "code", min: 60,
+          brief: "Uchta tugmani bir qatorda, orasi 12px va gorizontal markazda joylashtiring ({{flexbox}}). HTML va CSS kodini yozing.",
+          criteria: [
+            { t: "{{display: flex}} ishlatilgan", re: /display\s*:\s*flex/i, hint: "Konteynerga display: flex bering." },
+            { t: "Oraliq {{gap: 12px}}", re: /gap\s*:\s*12px/i, hint: "gap: 12px;" },
+            { t: "Markazga {{justify-content: center}}", re: /justify-content\s*:\s*center/i, hint: "justify-content: center;" },
+            { t: "Uchta {{<button>}} bor", fn: function (a) { return count(a, /<button\b/gi) >= 3; }, hint: "Uchta <button> yozing." }
+          ]
+        }
+      ]
+    },
+
+    sql: {
+      why: "Deyarli har bir backend va tahlil vakansiyasida ma'lumotlar bazasi bilan ishlash talab qilinadi. SQL bir marta o'rganilib, yillar davomida ishlatiladi.",
+      hours: 14,
+      resources: [
+        { t: "SQLBolt — interaktiv darslar", u: "https://sqlbolt.com", k: "Interaktiv", l: "EN" },
+        { t: "PostgreSQL Tutorial", u: "https://www.postgresqltutorial.com", k: "Darslik", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "sql-1", title: "Buyurtmalarni sanash", mins: 20, type: "code", min: 40,
+          brief: "{{orders(id, customer_id, total)}} jadvali berilgan. Har bir mijoz bo'yicha buyurtmalar sonini va umumiy summasini chiqaring. Natija umumiy summa bo'yicha kamayish tartibida bo'lsin.",
+          criteria: [
+            { t: "Buyurtmalar soni {{COUNT(...)}} bilan hisoblangan", re: /count\s*\(/i, hint: "COUNT(*) dan foydalaning." },
+            { t: "Umumiy summa {{SUM(total)}} bilan hisoblangan", re: /sum\s*\(/i, hint: "SUM(total)" },
+            { t: "Mijoz bo'yicha {{GROUP BY customer_id}}", re: /group\s+by\s+customer_id/i, hint: "GROUP BY customer_id" },
+            { t: "Kamayish tartibida {{ORDER BY ... DESC}}", re: /order\s+by[\s\S]*\bdesc\b/i, hint: "ORDER BY ... DESC" }
+          ]
+        },
+        {
+          id: "sql-2", title: "Jadvallarni bog'lash", mins: 25, type: "code", min: 40,
+          brief: "{{customers(id, name)}} va {{orders(id, customer_id, total)}} jadvallari berilgan. Har bir mijozning ismini va buyurtma summasini chiqaring. Buyurtmasi yo'q mijozlar ham ro'yxatda bo'lsin.",
+          criteria: [
+            { t: "{{LEFT JOIN}} ishlatilgan", re: /left\s+join/i, hint: "Buyurtmasiz mijozlar uchun LEFT JOIN kerak." },
+            { t: "{{ON}} sharti yozilgan", re: /\bon\b[\s\S]*customer_id/i, hint: "ON customers.id = orders.customer_id" },
+            { t: "{{name}} va {{total}} ustunlari tanlangan", all: [/name/i, /total/i], hint: "SELECT customers.name, orders.total" }
+          ]
+        }
+      ]
+    },
+
+    git: {
+      why: "Jamoada kod bilan ishlashning umumiy tili. Git bilmaydigan dasturchi ishga olinmaydi.",
+      hours: 8,
+      resources: [
+        { t: "Pro Git kitobi", u: "https://git-scm.com/book/en/v2", k: "Kitob", l: "EN" },
+        { t: "Learn Git Branching — o'yin shaklida", u: "https://learngitbranching.js.org", k: "Interaktiv", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "git-1", title: "Birinchi repozitoriy", mins: 15, type: "code", min: 30,
+          brief: "Yangi repozitoriy yarating, {{README.md}} faylini qo'shing, commit qiling va GitHub'dagi masofaviy repozitoriyga yuboring. Buyruqlarni tartib bilan, har birini yangi qatordan yozing.",
+          criteria: [
+            { t: "Repozitoriy yaratilgan ({{git init}})", re: /git\s+init/, hint: "git init" },
+            { t: "Fayl qo'shilgan ({{git add}})", re: /git\s+add/, hint: "git add README.md" },
+            { t: "Commit qilingan ({{git commit}})", re: /git\s+commit/, hint: "git commit -m \"Birinchi commit\"" },
+            { t: "Masofaviy manzil ulangan ({{git remote add}})", re: /git\s+remote\s+add/, hint: "git remote add origin <manzil>" },
+            { t: "Yuborilgan ({{git push}})", re: /git\s+push/, hint: "git push -u origin main" }
+          ]
+        },
+        {
+          id: "git-2", title: "Branch va merge", mins: 20, type: "code", min: 40,
+          brief: "{{feature/login}} nomli branch yarating, unda o'zgarish qilib commit qiling va uni {{main}} ga birlashtiring (merge). Buyruqlarni tartib bilan yozing.",
+          criteria: [
+            { t: "Branch nomi {{feature/login}}", re: /feature\/login/, hint: "Branch nomini aynan shunday yozing." },
+            { t: "Branch yaratilgan", re: /git\s+(checkout\s+-b|switch\s+-c|branch)\b/, hint: "git switch -c feature/login" },
+            { t: "Commit qilingan", re: /git\s+commit/, hint: "git commit -m \"...\"" },
+            { t: "{{main}} ga qaytilgan", re: /git\s+(checkout|switch)\s+main/, hint: "git switch main" },
+            { t: "Birlashtirilgan ({{git merge}})", re: /git\s+merge/, hint: "git merge feature/login" }
+          ]
+        }
+      ]
+    },
+
+    docker: {
+      why: "Ilovani istalgan kompyuterda bir xil ishga tushirish uchun. Ko'p kompaniyalar Docker'siz joylashtirishni tasavvur ham qilmaydi.",
+      hours: 10,
+      resources: [
+        { t: "Docker: Get Started", u: "https://docs.docker.com/get-started/", k: "Hujjat", l: "EN" },
+        { t: "Play with Docker — brauzerda mashq", u: "https://labs.play-with-docker.com", k: "Interaktiv", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "docker-1", title: "Dockerfile yozish", mins: 25, type: "code", min: 50,
+          brief: "Python ilovasi uchun {{Dockerfile}} yozing: {{python:3.12-slim}} asosida, {{requirements.txt}} dagi kutubxonalar o'rnatilsin va {{app.py}} ishga tushsin.",
+          criteria: [
+            { t: "Asos tasvir ({{FROM python}}) ko'rsatilgan", re: /^\s*FROM\s+python/im, hint: "FROM python:3.12-slim" },
+            { t: "Fayllar nusxalangan ({{COPY}})", re: /^\s*COPY\b/im, hint: "COPY . /app" },
+            { t: "Kutubxonalar o'rnatilgan ({{pip install}})", re: /pip\s+install/, hint: "RUN pip install -r requirements.txt" },
+            { t: "Ishga tushirish buyrug'i ({{CMD}})", re: /^\s*(CMD|ENTRYPOINT)\b/im, hint: "CMD [\"python\", \"app.py\"]" }
+          ]
+        },
+        {
+          id: "docker-2", title: "Docker Compose", mins: 25, type: "code", min: 60,
+          brief: "Ilova va PostgreSQL xizmatlari uchun {{docker-compose.yml}} yozing. Ma'lumotlar {{volume}} da saqlansin.",
+          criteria: [
+            { t: "{{services}} bo'limi bor", re: /services\s*:/i, hint: "services: bilan boshlang." },
+            { t: "{{postgres}} xizmati bor", re: /postgres/i, hint: "image: postgres:16" },
+            { t: "Ma'lumotlar {{volumes}} da saqlanadi", re: /volumes\s*:/i, hint: "volumes: bo'limini qo'shing." },
+            { t: "{{ports}} yoki {{depends_on}} ko'rsatilgan", re: /(ports|depends_on)\s*:/i, hint: "ports: yoki depends_on: yozing." }
+          ]
+        }
+      ]
+    },
+
+    linux: {
+      why: "Serverlarning deyarli hammasi Linux'da ishlaydi. Terminalda erkin ishlay olish backend dasturchining kundalik ko'nikmasi.",
+      hours: 10,
+      resources: [
+        { t: "The Linux Command Line — kitob", u: "https://linuxcommand.org/tlcl.php", k: "Kitob", l: "EN" },
+        { t: "freeCodeCamp — o'quv materiallari", u: "https://www.freecodecamp.org", k: "Kurslar", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "linux-1", title: "Fayl va papkalar", mins: 15, type: "code", min: 30,
+          brief: "Home papkangizda {{proyekt}} papkasini yarating, ichida {{notes.txt}} faylini yarating va unga {{salom}} so'zini yozing, so'ng fayl mazmunini ekranga chiqaring. Buyruqlarni yozing.",
+          criteria: [
+            { t: "{{proyekt}} papkasi yaratilgan ({{mkdir}})", re: /mkdir\s+(-p\s+)?\S*proyekt/i, hint: "mkdir proyekt" },
+            { t: "{{notes.txt}} yaratilib, matn yozilgan", all: [/notes\.txt/, /(echo|printf|touch|tee|cat\s*>)/], hint: "echo salom > notes.txt" },
+            { t: "Mazmun ko'rsatilgan ({{cat}})", re: /\bcat\s+\S*notes\.txt/i, hint: "cat notes.txt" }
+          ]
+        },
+        {
+          id: "linux-2", title: "Qidirish va filtrlash", mins: 15, type: "code", min: 20,
+          brief: "{{app.log}} faylidan {{ERROR}} so'zi bor qatorlarni toping va ularning sonini chiqaring. Buyruqni yozing.",
+          criteria: [
+            { t: "Qidirish ({{grep}}) ishlatilgan", re: /\bgrep\b/, hint: "grep ERROR app.log" },
+            { t: "{{ERROR}} so'zi qidirilgan", re: /ERROR/, hint: "Qidiruv so'zi ERROR bo'lsin." },
+            { t: "Qatorlar soni hisoblangan ({{wc -l}} yoki {{-c}})", re: /(wc\s+-l|-c\b)/, hint: "| wc -l yoki grep -c" }
+          ]
+        }
+      ]
+    },
+
+    rest: {
+      why: "Frontend, mobil ilova va boshqa xizmatlar server bilan aynan REST API orqali gaplashadi. Uni loyihalash va ulashni bilish shart.",
+      hours: 10,
+      resources: [
+        { t: "MDN: HTTP'ga umumiy nazar", u: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview", k: "Hujjat", l: "EN" },
+        { t: "REST API darsligi", u: "https://restfulapi.net", k: "Darslik", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "rest-1", title: "Endpoint'larni loyihalash", mins: 15, type: "text", min: 40,
+          brief: "Vazifalar (tasks) ro'yxati uchun REST endpoint'larni yozing: ro'yxat, bitta vazifa, yaratish, yangilash va o'chirish. Har biriga HTTP metodini ko'rsating.",
+          ph: "Masalan:\nGET /tasks\n...",
+          criteria: [
+            { t: "Ro'yxat va bitta vazifa uchun {{GET}}", re: /GET/, hint: "GET /tasks va GET /tasks/{id}" },
+            { t: "Yaratish uchun {{POST}}", re: /POST/, hint: "POST /tasks" },
+            { t: "Yangilash uchun {{PUT}} yoki {{PATCH}}", re: /(PUT|PATCH)/, hint: "PUT /tasks/{id}" },
+            { t: "O'chirish uchun {{DELETE}}", re: /DELETE/, hint: "DELETE /tasks/{id}" },
+            { t: "Manzil {{/tasks}} dan boshlanadi", re: /\/tasks/, hint: "Resurs nomini ko'plikda yozing: /tasks" }
+          ]
+        },
+        {
+          id: "rest-2", title: "HTTP status kodlari", mins: 10, type: "text", min: 20,
+          brief: "Quyidagi holatlarga mos HTTP status kodlarini yozing:\n1) yangi yozuv yaratildi\n2) yozuv topilmadi\n3) so'rov noto'g'ri\n4) avtorizatsiya talab qilinadi",
+          ph: "1) ...\n2) ...",
+          criteria: [
+            { t: "Yaratildi: {{201}}", re: /201/, hint: "Muvaffaqiyatli yaratish kodi 201." },
+            { t: "Topilmadi: {{404}}", re: /404/, hint: "Topilmadi — 404." },
+            { t: "Noto'g'ri so'rov: {{400}}", re: /400/, hint: "Noto'g'ri so'rov — 400." },
+            { t: "Avtorizatsiya: {{401}}", re: /401/, hint: "Avtorizatsiya talab qilinadi — 401." }
+          ]
+        }
+      ]
+    },
+
+    nodejs: {
+      why: "JavaScript'ni server tomonida ishlatish imkonini beradi. Frontend va backend uchun bitta til — fullstack yo'lining qisqa yo'li.",
+      hours: 15,
+      resources: [
+        { t: "Node.js: o'rganish bo'limi", u: "https://nodejs.org/en/learn", k: "Hujjat", l: "EN" },
+        { t: "Express.js rasmiy sayti", u: "https://expressjs.com", k: "Hujjat", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "nodejs-1", title: "Oddiy Express server", mins: 20, type: "code", min: 60,
+          brief: "Express yordamida {{GET /health}} so'roviga JSON ko'rinishida {{status}} maydoni {{ok}} bo'lgan javob qaytaradigan server yozing va uni 3000-portda ishga tushiring.",
+          criteria: [
+            { t: "{{express}} ulangan", re: /(require\(\s*['"]express['"]\s*\)|from\s+['"]express['"])/, hint: "const express = require('express');" },
+            { t: "{{app.get}} bilan marshrut yozilgan", re: /app\.get\s*\(/, hint: "app.get('/health', (req, res) => ...)" },
+            { t: "Manzil {{/health}}", re: /\/health/, hint: "Manzil '/health' bo'lsin." },
+            { t: "Server {{listen}} bilan ishga tushirilgan", re: /listen\s*\(/, hint: "app.listen(3000)" }
+          ]
+        },
+        {
+          id: "nodejs-2", title: "Middleware", mins: 20, type: "code", min: 60,
+          brief: "Har bir so'rovning metodini va yo'lini konsolga chiqaradigan {{middleware}} yozing va uni ilovaga ulang.",
+          criteria: [
+            { t: "{{app.use}} bilan ulangan", re: /app\.use\s*\(/, hint: "app.use((req, res, next) => ...)" },
+            { t: "{{next()}} chaqirilgan", re: /\bnext\s*\(\s*\)/, hint: "Oxirida next() ni chaqiring." },
+            { t: "{{console.log}} ishlatilgan", re: /console\.log/, hint: "console.log(...)" },
+            { t: "Metod yoki yo'l chiqarilgan", re: /(req\.method|req\.url|req\.path)/, hint: "req.method va req.url dan foydalaning." }
+          ]
+        }
+      ]
+    },
+
+    english: {
+      why: "Texnik hujjatlar, xatolar tavsifi va ko'p vakansiyalar ingliz tilida. O'qiy olish — eng muhim, so'ng yozish va gapirish.",
+      hours: 30,
+      resources: [
+        { t: "BBC Learning English", u: "https://www.bbc.co.uk/learningenglish", k: "Kurs", l: "EN" },
+        { t: "Cambridge Dictionary", u: "https://dictionary.cambridge.org", k: "Lug'at", l: "EN" }
+      ],
+      tasks: [
+        {
+          id: "english-1", title: "Texnik gapni tarjima qilish", mins: 10, type: "text", min: 20,
+          brief: "Quyidagi gapni o'zbek tiliga tarjima qiling:\n“The function returns null if the user is not found.”",
+          ph: "Tarjimangiz…",
+          criteria: [
+            { t: "«function» to'g'ri tarjima qilingan", re: /funksiya/i, hint: "function — funksiya." },
+            { t: "{{null}} saqlangan", re: /null/i, hint: "null so'zi o'zgarmaydi." },
+            { t: "Shart ma'nosi berilgan (topilmasa…)", re: /(topilmasa|topilmagan|topilmaydi|bo'lmasa|mavjud emas)/i, hint: "«…topilmasa» kabi shart gap tuzing." }
+          ]
+        },
+        {
+          id: "english-2", title: "O'zingiz haqingizda", mins: 15, type: "text", min: 60,
+          brief: "Ingliz tilida o'zingiz va tanlagan yo'nalishingiz haqida kamida 3 ta gap yozing.",
+          ph: "My name is … I want to work as …",
+          criteria: [
+            { t: "Kamida 3 ta gap", fn: function (a) { return sentences(a) >= 3; }, hint: "Har bir gapni nuqta bilan tugallang." },
+            { t: "Matn ingliz tilida yozilgan", fn: function (a) { return count(a.toLowerCase(), /\b(the|and|my|i|am|is|are|want|to|in|with|learn|work|study)\b/g) >= 4; }, hint: "Gaplarni to'liq ingliz tilida yozing." }
+          ]
+        }
+      ]
+    }
+  };
+
+  /* O'quv rejasi tayyor bo'lmagan ko'nikmalar uchun umumiy topshiriqlar */
+  var genCache = {};
+  D.genericTasks = function (skill) {
+    if (genCache[skill.id]) return genCache[skill.id];
+    var nm = skill.name;
+    var key = nm.toLowerCase().split(/[\/ ]/)[0];
+    var list = [
+      {
+        id: skill.id + "-g1", title: nm + ": asosiy tushunchalar", mins: 20, type: "text", min: 200,
+        brief: nm + " nima uchun ishlatilishini, qanday ishlashini va qayerlarda qo'llanishini o'z so'zlaringiz bilan yozing. Kamida 5 ta to'liq gap bo'lsin.",
+        ph: "Fikrlaringizni shu yerga yozing…",
+        criteria: [
+          { t: "Kamida 5 ta gap yozilgan", fn: function (a) { return sentences(a) >= 5; }, hint: "Har bir fikrni nuqta bilan tugallang." },
+          { t: "Mavzu nomi ({{" + nm + "}}) tilga olingan", fn: function (a) { return a.toLowerCase().indexOf(key) !== -1; }, hint: "Matnda mavzu nomini ishlating." }
+        ]
+      },
+      {
+        id: skill.id + "-g2", title: nm + ": mini-loyiha", mins: 60, type: "link", min: 10,
+        brief: nm + " yordamida kichik loyiha yarating (masalan, vazifalar ro'yxati). Kodni GitHub'ga joylang va repozitoriy havolasini yuboring.",
+        ph: "https://github.com/foydalanuvchi/loyiha",
+        criteria: [
+          { t: "To'g'ri GitHub repozitoriy havolasi", fn: repoUrl, hint: "Havola https://github.com/ism/repo ko'rinishida bo'lsin." }
+        ]
+      }
+    ];
+    genCache[skill.id] = list;
+    return list;
+  };
+
+  /* ---------- Kompaniyalardan real topshiriqlar (NAMUNA kompaniyalar) ---------- */
+  D.JOBS = [
+    {
+      id: "j1", company: "Namuna IT", initial: "N", c1: "#3355ff", c2: "#7c93ff",
+      title: "Foydalanuvchilar ro'yxati uchun REST endpoint", skills: ["python", "rest"], hours: 3, level: "Boshlang'ich",
+      brief: "Kichik loyihamiz uchun foydalanuvchilar ro'yxatini qaytaradigan va yangi foydalanuvchi qo'shadigan ikkita endpoint kerak. Ma'lumotlar vaqtincha xotirada (ro'yxatda) saqlansa bo'ladi.",
+      deliver: ["GitHub repozitoriy havolasi", "README faylida ishga tushirish yo'riqnomasi", "Kamida bitta test"]
+    },
+    {
+      id: "j2", company: "Demo Soft", initial: "D", c1: "#0e9f6e", c2: "#6ee7b7",
+      title: "Mahsulot kartasi sahifasi", skills: ["htmlcss"], hours: 2, level: "Boshlang'ich",
+      brief: "Maket asosida mahsulot kartasi sahifasini HTML va CSS bilan tayyorlang. Sahifa telefonda ham, kompyuterda ham to'g'ri ko'rinishi kerak.",
+      deliver: ["GitHub repozitoriy havolasi", "Telefon va kompyuter ko'rinishining skrinshoti"]
+    },
+    {
+      id: "j3", company: "Namuna Data", initial: "N", c1: "#f59e0b", c2: "#fcd34d",
+      title: "Savdo hisobotini SQL bilan tayyorlash", skills: ["sql"], hours: 2, level: "O'rta",
+      brief: "Buyurtmalar jadvalidan oylik savdo hisobotini (har bir oy bo'yicha buyurtmalar soni va umumiy summa) chiqaradigan SQL so'rov yozing.",
+      deliver: ["SQL so'rov fayli (GitHub havolasi)", "Natijaning qisqa izohi"]
+    }
+  ];
+  D.job = function (id) {
+    for (var i = 0; i < D.JOBS.length; i++) { if (D.JOBS[i].id === id) return D.JOBS[i]; }
+    return null;
+  };
+
+  /* ---------- Namuna vakansiya va namuna holat ---------- */
+  D.SAMPLE_VACANCY = [
+    "Junior Python dasturchi (Backend)",
+    "Namuna IT jamoasiga backend yo'nalishida ishlaydigan junior dasturchi kerak.",
+    "",
+    "Talablar:",
+    "- Python tilini yaxshi bilish",
+    "- SQL va PostgreSQL bilan ishlash tajribasi",
+    "- Git va GitHub'dan foydalana olish",
+    "- REST API yaratish va ulash",
+    "- Linux terminalida ishlay olish",
+    "- Ingliz tilida texnik hujjatlarni o'qiy olish",
+    "- Tajriba: kamida 1 yil yoki shunga teng loyihalar",
+    "",
+    "Afzallik:",
+    "- Docker asoslarini bilish",
+    "- Mustaqil o'rganishga qiziqish",
+    "",
+    "Biz taklif qilamiz:",
+    "- Mentor yordami va qulay ish jadvali"
+  ].join("\n");
+
+  D.demoState = function (user) {
+    var now = new Date();
+    function ago(days, hour) {
+      var x = new Date(now.getTime());
+      x.setDate(x.getDate() - days);
+      x.setHours(hour, 0, 0, 0);
+      return x.toISOString();
+    }
+    return {
+      v: 1, onboarded: true, demo: true, recommended: false,
+      resume: {
+        name: (user && user.first) || "Ali", track: "backend", years: 0.5,
+        skills: ["python", "git", "htmlcss", "javascript"],
+        about: "Universitetda 3-kurs talabasiman. Python'da Telegram bot va kichik veb-sayt yozganman.",
+        source: "demo", updatedAt: now.toISOString()
+      },
+      target: A.engine.analyze(D.SAMPLE_VACANCY),
+      done: {
+        "linux-1": { at: ago(1, 10), answer: "mkdir ~/proyekt\ncd ~/proyekt\necho salom > notes.txt\ncat notes.txt" },
+        "linux-2": { at: ago(1, 16), answer: "grep ERROR app.log | wc -l" },
+        "rest-1": { at: ago(0, 9), answer: "GET /tasks\nGET /tasks/{id}\nPOST /tasks\nPUT /tasks/{id}\nDELETE /tasks/{id}" }
+      },
+      jobs: { j3: { status: "verified", at: ago(3, 15), link: "https://github.com/namuna/savdo-hisobot" } }
+    };
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+   Ishga Tayyor — tahlil mexanizmi (engine)
+
+   MUHIM: bu fayl HOZIRCHA sun'iy intellekt EMAS. U qurilmaning o'zida, oddiy
+   qoidalar bilan ishlaydi:
+     - vakansiya/rezyumedan ko'nikmalarni lug'at bo'yicha topadi,
+     - mos kelish darajasini shaffof formula bilan hisoblaydi,
+     - topshiriq javobini kalit so'zlar (mezonlar) bo'yicha tekshiradi.
+   Keyingi bosqichda aynan shu funksiyalar serverdagi SI API chaqiruvlari bilan
+   almashtiriladi; ekranlar o'zgarmaydi.
+
+   Formula (Qodir AI modelidagi kabi, ball SI tomonidan emas, dastur tomonidan):
+     moslik = 100 * (yopilgan mezonlar vazni) / (barcha mezonlar vazni)
+     vazn: majburiy talab = 2, "afzallik/plus" = 1
+   ========================================================================== */
+(function () {
+  "use strict";
+  var A = window.App;
+  var D = A.data;
+  var E = (A.engine = {});
+
+  /* ---------- matnni tayyorlash ---------- */
+  function norm(s) {
+    return String(s == null ? "" : s)
+      .toLowerCase()
+      .replace(/[\u2018\u2019\u02bb\u02bc`\u00b4]/g, "'")
+      .replace(/\u00a0/g, " ");
+  }
+  function dayKey(v) {
+    var x = v instanceof Date ? v : new Date(v);
+    return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2);
+  }
+  E.dayKey = dayKey;
+
+  /* ---------- ko'nikmalarni topish ---------- */
+  // O'zbekcha qo'shimchalar (Pythonni, SQLda, Gitdan ...) ham topiladi.
+  var SUFFIX = "(?:'?(?:ni|ga|da|dan|ning|dagi|lar|larni|lardan|larda|ligi|li|ing|ingiz))?";
+  var WORD_BEFORE = "(^|[^a-z0-9\\u0430-\\u044f\\u0451+#_.])";
+  var WORD_AFTER = "(?=$|[^a-z0-9\\u0430-\\u044f\\u0451+#_])";
+  var compiled = D.SKILLS.map(function (s) {
+    return { id: s.id, re: new RegExp(WORD_BEFORE + "(?:" + s.al.join("|") + ")" + SUFFIX + WORD_AFTER, "i") };
+  });
+
+  E.skillsIn = function (line) {
+    var out = [];
+    for (var i = 0; i < compiled.length; i++) {
+      if (compiled[i].re.test(line)) out.push(compiled[i].id);
+    }
+    return out;
+  };
+
+  var RE_NICE = /(afzallik|afzal|plus|nice[\s-]*to[\s-]*have|desirable|bonus|qo'shimcha|будет плюсом|желательно)/;
+  var RE_MUST = /(talab|requirement|must[\s-]*have|требовани|kerak|shart|vazifa|responsib|duties|обязанност)/;
+  var RE_PLUS = /(afzallik|\bplus\b|bo'lsa yaxshi|bo'lsa ajoyib|ustunlik|nice[\s-]*to[\s-]*have|desirable|preferred|будет плюсом|желательно|как плюс)/;
+
+  /* Matndan ko'nikmalar va ularning vaznini topadi: { id: 2 (majburiy) | 1 (afzallik) } */
+  E.detect = function (text) {
+    var lines = norm(text).split(/\r?\n/);
+    var section = "must";
+    var out = {};
+    lines.forEach(function (raw) {
+      var line = raw.trim().replace(/^(?:[-•*·▪●]+|\d+[.)])\s*/, "");
+      if (!line) return;
+      var hits = E.skillsIn(line);
+      if (!hits.length) {
+        var colonHeader = /:\s*$/.test(line) && line.length <= 70;
+        var shortHeader = line.length <= 24 && (RE_NICE.test(line) || RE_MUST.test(line));
+        if (colonHeader || shortHeader) section = RE_NICE.test(line) ? "nice" : "must";
+        return;
+      }
+      var nice = section === "nice" || RE_PLUS.test(line);
+      var w = nice ? 1 : 2;
+      hits.forEach(function (id) { if (!out[id] || out[id] < w) out[id] = w; });
+    });
+    return out;
+  };
+
+  E.detectIds = function (text) { return Object.keys(E.detect(text)); };
+
+  /* Vakansiya sarlavhasi */
+  E.title = function (text) {
+    var lines = String(text || "").split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i].trim()
+        .replace(/^[#\-•*\s]+/, "")
+        .replace(/^(vakansiya|lavozim|position|вакансия|должность)\s*[:\-–]\s*/i, "")
+        .replace(/[:\s]+$/, "");
+      if (/^(vakansiya|lavozim|position|вакансия|должность)$/i.test(l)) continue;
+      if (l.length >= 4) return l.length > 80 ? l.slice(0, 77).replace(/\s+\S*$/, "") + "…" : l;
+    }
+    return "Vakansiya";
+  };
+
+  /* Talab qilinadigan tajriba (yil) */
+  E.years = function (text) {
+    var lines = norm(text).split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (!/(tajriba|experience|опыт|staj)/.test(l)) continue;
+      var m = l.match(/(\d+(?:[.,]\d+)?)\s*(?:-|–|dan)\s*(\d+(?:[.,]\d+)?)\s*(?:yil|yillik|year|years|yrs|лет|года|год)/);
+      if (m) return parseFloat(m[1].replace(",", "."));
+      m = l.match(/(\d+(?:[.,]\d+)?)\s*\+?\s*(?:yil|yillik|year|years|yrs|лет|года|год)/);
+      if (m) return parseFloat(m[1].replace(",", "."));
+      m = l.match(/(\d+)\s*(?:oy|month|месяц)/);
+      if (m) return Math.round(parseInt(m[1], 10) / 12 * 10) / 10;
+    }
+    return null;
+  };
+
+  /* Vakansiya matnini tahlil qiladi -> maqsad (target) */
+  E.analyze = function (text) {
+    var w = E.detect(text);
+    var items = Object.keys(w).map(function (id) { return { id: id, w: w[id] }; });
+    items.sort(function (a, b) { return (b.w - a.w) || (D.skill(a.id).rank - D.skill(b.id).rank); });
+    return {
+      title: E.title(text),
+      years: E.years(text),
+      items: items,
+      createdAt: new Date().toISOString(),
+      text: String(text || "").slice(0, 6000)
+    };
+  };
+
+  /* ---------- topshiriqlar ---------- */
+  E.tasksOf = function (skillId) {
+    var k = D.KB[skillId];
+    return k ? k.tasks : D.genericTasks(D.skill(skillId));
+  };
+  E.findTask = function (taskId) {
+    var sid = String(taskId).split("-")[0];
+    var list = E.tasksOf(sid);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === taskId) return { task: list[i], skill: D.skill(sid) };
+    }
+    return null;
+  };
+  E.resourcesOf = function (skillId) {
+    var k = D.KB[skillId];
+    if (k) return k.resources;
+    var s = D.skill(skillId);
+    var list = [];
+    if (s.doc) list.push({ t: s.name + " — rasmiy qo'llanma", u: s.doc, k: "Hujjat", l: "EN" });
+    list.push({ t: "Yo'nalish xaritasi (roadmap.sh)", u: "https://roadmap.sh", k: "Xarita", l: "EN" });
+    return list;
+  };
+
+  /* Javobni mezonlar bo'yicha tekshiradi */
+  E.check = function (task, answer) {
+    var a = String(answer || "").trim();
+    var res = task.criteria.map(function (c) {
+      var ok = false;
+      try {
+        if (c.fn) ok = !!c.fn(a);
+        else if (c.all) ok = c.all.every(function (r) { return r.test(a); });
+        else ok = c.re.test(a);
+      } catch (e) { ok = false; }
+      return { t: c.t, ok: ok, hint: c.hint || "" };
+    });
+    var passed = a.length >= (task.min || 10) && res.every(function (r) { return r.ok; });
+    return { passed: passed, res: res };
+  };
+
+  /* ---------- reja va baho ---------- */
+  function haveSet(st) { return st.resume && st.resume.skills ? st.resume.skills : []; }
+
+  // Rezyumeda yo'q ko'nikmalar -> o'sish rejasi bosqichlari
+  E.plan = function (st) {
+    if (!st.target) return null;
+    var have0 = haveSet(st);
+    var stages = st.target.items.filter(function (it) { return have0.indexOf(it.id) === -1; }).map(function (it) {
+      var sk = D.skill(it.id);
+      var k = D.KB[it.id];
+      var done = st.done || {};
+      var tasks = E.tasksOf(it.id).map(function (t) {
+        var c = {}; for (var p in t) c[p] = t[p];
+        c.done = !!done[t.id];
+        return c;
+      });
+      var doneCount = tasks.filter(function (t) { return t.done; }).length;
+      var viaJob = D.JOBS.some(function (j) {
+        return j.skills.indexOf(it.id) !== -1 && st.jobs && st.jobs[j.id] && st.jobs[j.id].status === "verified";
+      });
+      return {
+        id: it.id, w: it.w, must: it.w >= 2, skill: sk,
+        why: k ? k.why : sk.name + " bu vakansiyada so'ralgan, lekin rezyumeingizda ko'rinmayapti. Asoslarini o'rganib, kichik loyiha bilan isbotlang.",
+        hours: k ? k.hours : 12,
+        resources: E.resourcesOf(it.id),
+        tasks: tasks, doneCount: doneCount, viaJob: viaJob,
+        verified: viaJob || (tasks.length > 0 && doneCount === tasks.length)
+      };
+    });
+    stages.sort(function (a, b) { return (Number(b.must) - Number(a.must)) || (a.skill.rank - b.skill.rank); });
+    return stages;
+  };
+
+  // Moslik / tayyorlik hisobi
+  E.evaluate = function (st) {
+    if (!st || !st.target) return null;
+    var have0 = haveSet(st);
+    var stages = E.plan(st) || [];
+    var verified = {};
+    stages.forEach(function (s) { if (s.verified) verified[s.id] = true; });
+    var total = 0, got = 0, have = [], missing = [];
+    st.target.items.forEach(function (it) {
+      total += it.w;
+      if (have0.indexOf(it.id) !== -1 || verified[it.id]) { got += it.w; have.push(it); }
+      else missing.push(it);
+    });
+    var missingMust = missing.filter(function (i) { return i.w >= 2; });
+    var allTasks = 0, doneTasks = 0;
+    stages.forEach(function (s) {
+      allTasks += s.tasks.length;
+      doneTasks += s.verified ? s.tasks.length : s.doneCount;
+    });
+    return {
+      score: total ? Math.round(100 * got / total) : 0,
+      have: have, missing: missing, missingMust: missingMust,
+      ready: missingMust.length === 0,
+      stages: stages, allTasks: allTasks, doneTasks: doneTasks
+    };
+  };
+
+  E.nextTask = function (st) {
+    var stages = E.plan(st) || [];
+    for (var i = 0; i < stages.length; i++) {
+      if (stages[i].verified) continue;
+      for (var j = 0; j < stages[i].tasks.length; j++) {
+        if (!stages[i].tasks[j].done) return { stage: stages[i], task: stages[i].tasks[j] };
+      }
+    }
+    return null;
+  };
+
+  E.verdict = function (s) {
+    if (s >= 85) return { t: "A'lo moslik", cls: "ok" };
+    if (s >= 70) return { t: "Yaxshi moslik", cls: "ok" };
+    if (s >= 40) return { t: "O'rtacha moslik", cls: "warn" };
+    return { t: "Past moslik", cls: "bad" };
+  };
+
+  /* ---------- faollik ---------- */
+  function activityDays(st) {
+    var set = {};
+    Object.keys(st.done || {}).forEach(function (id) { set[dayKey(st.done[id].at)] = true; });
+    Object.keys(st.jobs || {}).forEach(function (id) { if (st.jobs[id].at) set[dayKey(st.jobs[id].at)] = true; });
+    return set;
+  }
+  E.streak = function (st) {
+    var set = activityDays(st);
+    var d = new Date();
+    if (!set[dayKey(d)]) d.setDate(d.getDate() - 1);
+    var n = 0;
+    while (set[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  };
+  E.verifiedJobs = function (st) {
+    return Object.keys(st.jobs || {}).filter(function (id) { return st.jobs[id].status === "verified"; }).length;
+  };
+
+  // Profil uchun: tasdiqlangan tajriba ro'yxati (yangisi birinchi)
+  E.history = function (st) {
+    var out = [];
+    Object.keys(st.done || {}).forEach(function (id) {
+      var f = E.findTask(id);
+      if (f) out.push({ kind: "task", title: f.task.title, sub: f.skill.name, at: st.done[id].at });
+    });
+    Object.keys(st.jobs || {}).forEach(function (id) {
+      var j = st.jobs[id], jb = D.job(id);
+      if (j.status === "verified" && jb) out.push({ kind: "job", title: jb.title, sub: jb.company, at: j.at });
+    });
+    out.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+    return out;
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+   Telegram Mini App qatlami.
+   Brauzerda (Telegram'siz) ham ishlaydi: barcha chaqiruvlar xavfsiz.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var A = window.App;
+  var W = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+  function atLeast(v) {
+    try { return !!(W && W.isVersionAtLeast && W.isVersionAtLeast(v)); } catch (e) { return false; }
+  }
+
+  var T = (A.tg = {
+    web: W,
+    // Haqiqiy Telegram ichida initData bo'sh bo'lmaydi
+    inTelegram: !!(W && W.initData),
+
+    init: function () {
+      if (!W) return;
+      try { W.ready(); } catch (e) {}
+      try { W.expand(); } catch (e) {}
+      try { if (atLeast("7.7") && W.disableVerticalSwipes) W.disableVerticalSwipes(); } catch (e) {}
+      try { if (W.onEvent) W.onEvent("themeChanged", function () { T.applyTheme(); }); } catch (e) {}
+    },
+
+    // Rejim: ?theme=dark|light (ko'rib chiqish uchun) > Telegram > qurilma
+    scheme: function () {
+      var q = /[?&]theme=(dark|light)/.exec(location.search);
+      if (q) return q[1];
+      if (W && W.colorScheme) return W.colorScheme;
+      try { if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark"; } catch (e) {}
+      return "light";
+    },
+    applyTheme: function () {
+      var dark = T.scheme() === "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      var bg = dark ? "#0a0c14" : "#f3f4f8";
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", bg);
+      if (W) {
+        try { if (atLeast("6.1")) { W.setHeaderColor(bg); W.setBackgroundColor(bg); } } catch (e) {}
+        try { if (atLeast("7.10") && W.setBottomBarColor) W.setBottomBarColor(bg); } catch (e) {}
+      }
+    },
+
+    user: function () {
+      var u = W && W.initDataUnsafe && W.initDataUnsafe.user;
+      if (!u) return null;
+      return {
+        name: [u.first_name, u.last_name].filter(Boolean).join(" "),
+        first: u.first_name || "",
+        username: u.username || "",
+        photo: u.photo_url || ""
+      };
+    },
+
+    haptic: function (kind) {
+      var h = W && W.HapticFeedback;
+      if (!h || !atLeast("6.1")) return;
+      try {
+        if (kind === "success" || kind === "error" || kind === "warning") h.notificationOccurred(kind);
+        else if (kind === "select") h.selectionChanged();
+        else h.impactOccurred(kind || "light");
+      } catch (e) {}
+    },
+
+    // Telegram'ning o'z "Orqaga" tugmasi (6.1+). fn=null bo'lsa yashiriladi.
+    _backFn: null,
+    hasBack: function () { return !!(W && W.BackButton && T.inTelegram && atLeast("6.1")); },
+    setBack: function (fn) {
+      if (!T.hasBack()) return;
+      try {
+        if (T._backFn) W.BackButton.offClick(T._backFn);
+        T._backFn = fn;
+        if (fn) { W.BackButton.onClick(fn); W.BackButton.show(); } else { W.BackButton.hide(); }
+      } catch (e) {}
+    },
+
+    open: function (url) {
+      if (W && T.inTelegram && W.openLink) { try { W.openLink(url); return; } catch (e) {} }
+      window.open(url, "_blank", "noopener");
+    },
+
+    confirm: function (msg, cb) {
+      if (W && T.inTelegram && atLeast("6.2") && W.showConfirm) {
+        try { W.showConfirm(msg, function (ok) { cb(!!ok); }); return; } catch (e) {}
+      }
+      cb(window.confirm(msg));
+    }
+  });
+})();
+</script>
+<script>
+/* ==========================================================================
+   UI yordamchilari: ikonkalar, halqa, chiziq, avatar, sana, toast, konfetti.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var A = window.App;
+  var U = (A.ui = {});
+
+  /* ---------- ikonkalar (24x24, chiziqli) ---------- */
+  var P = {
+    home: '<path d="M3 10.8 12 3.5l9 7.3"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9.5"/>',
+    route: '<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M3 13h18"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-3.6 3.8-6 7.5-6s6.9 2.4 7.5 6"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    arrowLeft: '<path d="M19 12H5m6-6-6 6 6 6"/>',
+    arrowRight: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    chevron: '<path d="m9 6 6 6-6 6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+    flame: '<path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-4-3-6-4-9.5-1.8 1.4-3 3.4-3.3 5.5-.7-.5-1.2-1.4-1.3-2.5C7.8 9.3 5.5 11.5 5.5 14.5A6.5 6.5 0 0 0 12 21z"/>',
+    lock: '<rect x="5" y="11" width="14" height="9.5" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>',
+    code: '<path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/>',
+    sparkles: '<path d="M12 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    upload: '<path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.4 2.9 7.6 7 9.5 4.1-1.9 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>',
+    send: '<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/>',
+    edit: '<path d="M4 20h4.2L19.2 9a2.2 2.2 0 0 0-3.1-3.1L5.1 16.9z"/><path d="m14.5 7.5 3 3"/>',
+    trash: '<path d="M4.5 7h15M10 11v6m4-6v6M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M9.5 7V4.5h5V7"/>',
+    alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>',
+    building: '<rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 20.5v-4h4v4"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.5L20 15M20 20v-5h-5"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>'
+  };
+
+  U.icon = function (name, size) {
+    size = size || 20;
+    return '<svg class="ic" viewBox="0 0 24 24" width="' + size + '" height="' + size +
+      '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (P[name] || "") + "</svg>";
+  };
+
+  /* ---------- matn ---------- */
+  U.esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  // {{kod}} -> <code>kod</code>, \n -> <br>
+  U.rich = function (s) {
+    return U.esc(s).replace(/\{\{(.+?)\}\}/g, "<code>$1</code>").replace(/\n/g, "<br>");
+  };
+  U.initials = function (name) {
+    var p = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!p.length) return "•";
+    return (p[0][0] + (p[1] ? p[1][0] : "")).toUpperCase();
+  };
+
+  /* ---------- halqa va chiziq ---------- */
+  U.ring = function (pct, o) {
+    o = o || {};
+    pct = Math.max(0, Math.min(100, pct));
+    var size = o.size || 116, sw = o.stroke || 10;
+    var r = (size - sw) / 2, c = 2 * Math.PI * r;
+    var off = c * (1 - pct / 100);
+    var start = o.animate === false ? off : c;
+    return '<div class="ring ' + (o.cls || "") + '" style="width:' + size + "px;height:" + size + 'px">' +
+      '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '" aria-hidden="true">' +
+      '<circle class="ring-bg" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke-width="' + sw + '"/>' +
+      '<circle class="ring-fg" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke-width="' + sw +
+      '" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + start.toFixed(2) + '" data-off="' + off.toFixed(2) + '"/></svg>' +
+      '<div class="val"><b>' + (o.text != null ? o.text : pct + "%") + "</b>" + (o.sub ? "<small>" + U.esc(o.sub) + "</small>" : "") + "</div></div>";
+  };
+  U.bar = function (pct, animate) {
+    pct = Math.max(0, Math.min(100, pct));
+    return '<div class="bar" role="progressbar" aria-valuenow="' + Math.round(pct) + '" aria-valuemin="0" aria-valuemax="100"><i data-w="' +
+      pct + '" style="width:' + (animate === false ? pct : 0) + '%"></i></div>';
+  };
+  U.animateIn = function (root) {
+    var rings = root.querySelectorAll(".ring-fg[data-off]");
+    var bars = root.querySelectorAll(".bar > i[data-w]");
+    function apply() {
+      var i;
+      for (i = 0; i < rings.length; i++) rings[i].style.strokeDashoffset = rings[i].getAttribute("data-off");
+      for (i = 0; i < bars.length; i++) bars[i].style.width = bars[i].getAttribute("data-w") + "%";
+    }
+    requestAnimationFrame(function () { requestAnimationFrame(apply); });
+  };
+
+  /* ---------- avatar ---------- */
+  U.avatar = function (me, size) {
+    return '<span class="avatar" style="--s:' + (size || 44) + 'px">' +
+      (me.photo ? '<img src="' + U.esc(me.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+      "<span>" + U.esc(U.initials(me.name)) + "</span></span>";
+  };
+
+  /* ---------- sana ---------- */
+  var MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  U.fmtDate = function (v) {
+    var d = new Date(v), n = new Date(), y = new Date();
+    y.setDate(y.getDate() - 1);
+    var k = A.engine.dayKey(d);
+    if (k === A.engine.dayKey(n)) return "Bugun";
+    if (k === A.engine.dayKey(y)) return "Kecha";
+    return d.getDate() + "-" + MONTHS[d.getMonth()];
+  };
+
+  /* ---------- toast va konfetti ---------- */
+  var tt;
+  U.toast = function (msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(tt);
+    tt = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  };
+  U.burst = function () {
+    var host = document.createElement("div");
+    host.className = "burst";
+    var cols = ["#c8f560", "#3355ff", "#7c93ff", "#ffffff", "#f59e0b"];
+    for (var i = 0; i < 20; i++) {
+      var p = document.createElement("i");
+      var a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 120;
+      p.style.setProperty("--x", Math.round(Math.cos(a) * d) + "px");
+      p.style.setProperty("--y", Math.round(Math.sin(a) * d - 50) + "px");
+      p.style.setProperty("--r", Math.round(Math.random() * 540 - 270) + "deg");
+      p.style.setProperty("--c", cols[i % cols.length]);
+      host.appendChild(p);
+    }
+    document.body.appendChild(host);
+    setTimeout(function () { if (host.parentNode) host.parentNode.removeChild(host); }, 1100);
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+   Ishga Tayyor — ekranlar va ularning harakatlari.
+   Har bir ekran { html, dock, after, title, back, bare, redirect } qaytaradi.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var A = window.App, D = A.data, E = A.engine, U = A.ui, T = A.tg;
+  var esc = U.esc, icon = U.icon, rich = U.rich;
+  var S = (A.screens = {});
+  var ACT = (A.actions = A.actions || {});
+  A.onInput = A.onInput || {};
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+
+  /* ---------- umumiy bo'laklar ---------- */
+  function sec(title, right) {
+    return '<div class="sec"><h2 class="h2">' + title + "</h2>" + (right || "") + "</div>";
+  }
+  function skillName(id) { return D.skill(id).name; }
+  function statusChip(js) {
+    if (js && js.status === "verified") return '<span class="chip ok">' + icon("check", 14) + " Tasdiqlangan</span>";
+    if (js && js.status === "review") return '<span class="chip warn">Ko\'rib chiqilmoqda</span>';
+    return '<span class="chip">Ochiq</span>';
+  }
+  function emptyCard(ic, title, text, cta) {
+    return '<section class="card empty rise" style="--i:1"><span class="tile brand">' + icon(ic, 26) + "</span><h3 class=\"h3\">" + title +
+      "</h3><p>" + text + "</p>" + (cta || "") + "</section>";
+  }
+  function nearestLevel(y) {
+    if (y == null || y <= 0.25) return 0;
+    if (y < 0.75) return 0.5;
+    if (y < 1.5) return 1;
+    return 2;
+  }
+
+  /* ======================================================================
+     XUSH KELIBSIZ
+     ====================================================================== */
+  function pathArt() {
+    return '<svg class="path-art" viewBox="0 0 320 160" role="img" aria-label="Rezyumedan ishgacha yo\'l">' +
+      '<path d="M36 112C84 112 106 78 160 78" fill="none" stroke="#c8f560" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M160 78C214 78 238 36 284 36" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 9"/>' +
+      '<circle cx="36" cy="112" r="17" fill="#c8f560"/>' +
+      '<path d="m29 112.5 5 5 9.5-10.5" fill="none" stroke="#18230a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="160" cy="78" r="27" fill="rgba(255,255,255,.14)"/><circle cx="160" cy="78" r="17" fill="#fff"/><circle cx="160" cy="78" r="6.5" fill="#3355ff"/>' +
+      '<circle cx="284" cy="36" r="17" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.75)" stroke-width="2.4"/>' +
+      '<path d="M278 45V27M278 28h12l-3 5 3 5h-12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<text x="36" y="150" text-anchor="middle">Rezyume</text><text x="160" y="124" text-anchor="middle">O\'sish</text><text x="284" y="74" text-anchor="middle">Ish</text></svg>';
+  }
+
+  S.welcome = function () {
+    var steps = [
+      ["file", "Rezyume", "Yuklang yoki savollarga javob bering"],
+      ["target", "Vakansiya", "E'lonni yuboring, moslikni ko'ring"],
+      ["route", "O'sish rejasi", "Kamchiliklarni topshiriq bilan yoping"],
+      ["shield", "Tasdiqlangan tajriba", "Bajargan ishlaringiz profilda qoladi"]
+    ];
+    return {
+      bare: true,
+      html: '<section class="welcome">' +
+        '<div class="hero hero-welcome rise">' +
+        '<span class="chip lime">' + icon("code", 14) + " Dasturchilar uchun · beta</span>" +
+        '<h1 class="h1">Ishga tayyor bo\'ling</h1>' +
+        '<p class="hero-sub">Rezyumeni vakansiya bilan solishtiramiz, yetishmayotganini topshiriqlar bilan o\'rgatamiz va tayyor bo\'lganingizda ish beruvchiga tavsiya qilamiz.</p>' +
+        pathArt() + "</div>" +
+        '<ol class="steps">' + steps.map(function (s, i) {
+          return '<li class="rise" style="--i:' + (i + 1) + '"><span class="tile">' + icon(s[0], 22) + "</span><div><b>" + s[1] + "</b><span>" + s[2] + "</span></div></li>";
+        }).join("") + "</ol></section>",
+      dock: '<div class="dock-in stack"><button class="btn block" data-act="start">Boshlash ' + icon("arrowRight") +
+        '</button><button class="btn ghost block" data-act="demo">Namunani ko\'rish</button></div>'
+    };
+  };
+
+  /* ======================================================================
+     BOSH SAHIFA
+     ====================================================================== */
+  function jobMini(j) {
+    return '<button class="card minijob" data-act="go" data-to="/job/' + j.id + '">' +
+      '<span class="logo" style="--c1:' + j.c1 + ";--c2:" + j.c2 + '">' + j.initial + "</span>" +
+      "<b>" + esc(j.title) + '</b><span class="muted small">' + esc(j.company) + " · " + j.hours + " soat</span>" +
+      statusChip(A.state.jobs[j.id]) + "</button>";
+  }
+
+  S.home = function (ctx) {
+    var st = A.state, ev = E.evaluate(st), who = A.me(), h = "";
+    h += '<div class="greet rise"><div><p class="muted small">Xush kelibsiz</p><h1 class="h1">Salom, ' + esc(who.first) + "</h1></div>" +
+      '<button class="avatar-btn" data-act="go" data-to="/me" aria-label="Profil">' + U.avatar(who, 46) + "</button></div>";
+
+    if (ev) {
+      h += '<section class="hero rise" style="--i:1"><div class="row between"><div class="grow">' +
+        '<span class="eyebrow">Maqsad vakansiya</span><h2 class="h2 hero-title">' + esc(st.target.title) + "</h2>" +
+        '<p class="hero-sub">' + (ev.ready ? "Majburiy ko'nikmalar tayyor" : ev.missing.length + " ta ko'nikma yetishmayapti") + "</p></div>" +
+        U.ring(ev.score, { size: 106, stroke: 9, sub: "tayyorlik", animate: ctx.entering }) + "</div>" +
+        '<button class="btn lime block" data-act="go" data-to="/plan">' + (ev.ready ? "Tavsiyaga o'tish" : "Rejani davom ettirish") + " " + icon("arrowRight") + "</button></section>";
+    } else {
+      h += '<section class="hero rise" style="--i:1"><span class="eyebrow">Birinchi qadam</span><h2 class="h2 hero-title">Vakansiyani yuboring</h2>' +
+        '<p class="hero-sub">Ish e\'lonining matnini joylashtiring: mos kelish darajangizni va yetishmayotgan ko\'nikmalarni ko\'rsatamiz.</p>' +
+        '<button class="btn lime block" data-act="go" data-to="/analyze">' + icon("sparkles") + " Vakansiya tahlili</button></section>";
+    }
+
+    var nt = ev ? E.nextTask(st) : null;
+    if (nt) {
+      h += '<div class="rise" style="--i:2">' + sec("Keyingi topshiriq") +
+        '<button class="card next" data-act="go" data-to="/task/' + nt.task.id + '">' +
+        '<span class="tile brand">' + icon(nt.task.type === "link" ? "link" : "code", 22) + "</span>" +
+        '<span class="grow"><b>' + esc(nt.task.title) + '</b><span class="muted small">' + esc(nt.stage.skill.name) + " · ~" + nt.task.mins + " daqiqa</span></span>" +
+        icon("chevron", 20) + "</button></div>";
+    } else if (ev && ev.ready) {
+      h += '<div class="rise" style="--i:2">' + sec("Siz tayyorsiz") +
+        '<div class="card"><div class="row"><span class="tile lime">' + icon("shield", 22) + '</span><p class="muted grow">Majburiy ko\'nikmalarning hammasi tasdiqlangan. Profilingizni ish beruvchilarga tavsiya qilishingiz mumkin.</p></div></div></div>';
+    }
+
+    var doneN = Object.keys(st.done).length + E.verifiedJobs(st);
+    var closed = ev ? ev.stages.filter(function (s) { return s.verified; }).length : 0;
+    var stats = [
+      [doneN, "topshiriq"],
+      [ev ? closed + "/" + ev.stages.length : "–", "ko'nikma"],
+      [E.streak(st), "kun ketma-ket"]
+    ];
+    h += '<div class="stats rise" style="--i:3">' + stats.map(function (x) {
+      return '<div class="stat"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>";
+    }).join("") + "</div>";
+
+    h += '<div class="rise" style="--i:4">' + sec("Real topshiriqlar", '<button class="link" data-act="go" data-to="/jobs" data-replace="1">Barchasi</button>') +
+      '<div class="hscroll">' + D.JOBS.map(jobMini).join("") + "</div></div>";
+
+    return { html: h };
+  };
+
+  /* ======================================================================
+     VAKANSIYA TAHLILI
+     ====================================================================== */
+  S.analyze = function () {
+    var st = A.state, v = A.draft.vac || "";
+    if (!st.resume) {
+      return {
+        title: "Vakansiya tahlili", back: "/",
+        html: emptyCard("file", "Avval rezyume kerak", "Vakansiya bilan solishtirish uchun rezyumeingiz bo'lishi kerak.",
+          '<button class="btn block" style="margin-top:16px" data-act="go" data-to="/resume">Rezyume yaratish</button>')
+      };
+    }
+    var ok = v.trim().length >= 30;
+    return {
+      title: "Vakansiya tahlili", back: "/",
+      html: '<div class="rise"><h1 class="h1">Qaysi ishga kirmoqchisiz?</h1>' +
+        '<p class="muted" style="margin-top:8px">Ish e\'lonining matnini nusxalab joylashtiring. Talablarni rezyumeingiz bilan solishtiramiz.</p></div>' +
+        '<div class="field rise" style="--i:1;margin-top:18px"><label for="vac">Vakansiya matni</label>' +
+        '<textarea id="vac" rows="11" data-field="vac" placeholder="Masalan:&#10;Junior Python dasturchi&#10;Talablar:&#10;- Python, SQL, Git&#10;- Tajriba: 1 yil">' + esc(v) + "</textarea>" +
+        '<div class="field-foot"><button class="link" data-act="sample-vac">Namuna vakansiyani qo\'yish</button><span class="hint small" id="vac-n">' + v.length + " belgi</span></div></div>" +
+        '<div class="card flat rise" style="--i:2;margin-top:16px"><div class="row"><span class="tile brand">' + icon("info", 20) +
+        '</span><p class="muted small grow">Tahlil bir necha soniya oladi. Natijada moslik darajasi va yetishmayotgan ko\'nikmalar ko\'rsatiladi.</p></div></div>',
+      dock: '<div class="dock-in"><button id="run" class="btn block" data-act="analyze-run"' + (ok ? "" : " disabled") + ">" + icon("sparkles") + " Tahlil qilish</button></div>",
+      after: function () {
+        A.onInput.vac = function (val) {
+          var n = $("#vac-n"), b = $("#run");
+          if (n) n.textContent = val.length + " belgi";
+          if (b) b.disabled = val.trim().length < 30;
+        };
+      }
+    };
+  };
+
+  ACT["sample-vac"] = function () {
+    A.draft.vac = D.SAMPLE_VACANCY;
+    A.rerender();
+    T.haptic("light");
+  };
+  ACT["analyze-run"] = function () {
+    var res = E.analyze(A.draft.vac || "");
+    if (!res.items.length) {
+      U.toast("Texnik talablar topilmadi. Matnni to'liqroq joylang.");
+      T.haptic("error");
+      return;
+    }
+    A.last = res;
+    A.loader("Vakansiya tahlil qilinmoqda",
+      ["Matn o'qilmoqda", "Talablar ajratilmoqda", "Rezyume bilan solishtirilmoqda", "Yetishmayotgan ko'nikmalar aniqlanmoqda"],
+      function () { A.go("/result"); });
+  };
+
+  /* ======================================================================
+     TAHLIL NATIJASI
+     ====================================================================== */
+  S.result = function (ctx) {
+    var st = A.state, res = A.last || st.target;
+    if (!res) return { redirect: "/analyze" };
+    var ev = E.evaluate({ resume: st.resume, target: res, done: st.done, jobs: st.jobs });
+    var vd = E.verdict(ev.score);
+    var current = !A.last && !!st.target;
+
+    var have = ev.have.map(function (it) {
+      return '<span class="chip ok">' + icon("check", 14) + " " + esc(skillName(it.id)) + "</span>";
+    }).join("");
+    var gaps = ev.missing.map(function (it) {
+      var k = D.KB[it.id];
+      return '<div class="gap"><span class="tile warn">' + icon("alert", 20) + '</span><div class="grow"><b>' + esc(skillName(it.id)) +
+        "</b><span>~" + (k ? k.hours : 12) + ' soat o\'rganish</span></div><span class="chip ' + (it.w >= 2 ? "warn" : "") + '">' +
+        (it.w >= 2 ? "Majburiy" : "Afzallik") + "</span></div>";
+    }).join("");
+
+    var exp = "";
+    if (res.years != null) {
+      var lv = null;
+      D.LEVELS.forEach(function (l) { if (st.resume && l.v === st.resume.years) lv = l; });
+      exp = '<div class="card flat rise" style="--i:4;margin-top:16px"><div class="kv"><span>Talab qilingan tajriba</span><b>' + res.years + ' yil</b></div>' +
+        '<div class="kv"><span>Sizda</span><b>' + esc(lv ? lv.t : "–") + "</b></div>" +
+        '<p class="hint small" style="margin-top:6px">Tajribani tasdiqlangan topshiriqlar bilan to\'ldirish mumkin.</p></div>';
+    }
+
+    var cta = ev.missing.length ? "O'sish rejasini tuzish" : "Tayyorlikka o'tish";
+    return {
+      title: "Tahlil natijasi", back: current ? "/" : "/analyze",
+      html: '<section class="card score-card rise"><div class="row">' +
+        U.ring(ev.score, { size: 110, stroke: 10, cls: "surf", sub: "moslik", animate: ctx.entering }) +
+        '<div class="grow"><span class="chip ' + vd.cls + '">' + vd.t + '</span><h2 class="h2">' + esc(res.title) + "</h2></div></div></section>" +
+        '<div class="rise" style="--i:1">' + sec("Sizda bor", '<span class="count">' + ev.have.length + "</span>") +
+        (have ? '<div class="chips">' + have + "</div>" : '<p class="muted">Bu vakansiya talablaridan hech biri rezyumeingizda topilmadi.</p>') + "</div>" +
+        (ev.missing.length ? '<div class="rise" style="--i:2">' + sec("Yetishmayapti", '<span class="count">' + ev.missing.length + "</span>") + '<div class="gaps">' + gaps + "</div></div>" : "") +
+        exp,
+      dock: '<div class="dock-in stack"><button class="btn block" data-act="make-plan">' + cta + " " + icon("arrowRight") + "</button>" +
+        '<button class="btn ghost block" data-act="go" data-to="/analyze">Boshqa vakansiya</button></div>'
+    };
+  };
+
+  ACT["make-plan"] = function () {
+    if (A.last) { A.state.target = A.last; A.save(); A.last = null; }
+    T.haptic("success");
+    A.go("/plan", { replace: true });
+  };
+
+  /* ======================================================================
+     O'SISH REJASI
+     ====================================================================== */
+  function firstActiveIndex(ev) {
+    for (var i = 0; i < ev.stages.length; i++) { if (!ev.stages[i].verified) return i; }
+    return -1;
+  }
+  function isOpen(ev, i) {
+    var s = ev.stages[i];
+    return A.open[s.id] === undefined ? i === firstActiveIndex(ev) : !!A.open[s.id];
+  }
+  function resHtml(r) {
+    return '<a class="res" href="' + esc(r.u) + '" target="_blank" rel="noopener" data-act="open-link" data-url="' + esc(r.u) + '">' +
+      '<span class="tile">' + icon("book", 20) + '</span><div class="grow"><b>' + esc(r.t) + "</b><span>" + esc(r.k) + " · " + esc(r.l) + "</span></div>" +
+      icon("external", 18) + "</a>";
+  }
+  function tkHtml(t) {
+    return '<button class="tk' + (t.done ? " done" : "") + '" data-act="go" data-to="/task/' + t.id + '">' +
+      '<span class="dot">' + icon("check", 14) + '</span><span class="grow"><b>' + esc(t.title) + "</b><span>" +
+      (t.type === "link" ? "Havola" : t.type === "code" ? "Kod" : "Javob") + " · ~" + t.mins + " daqiqa</span></span>" + icon("chevron", 18) + "</button>";
+  }
+  function stageHtml(ev, i) {
+    var s = ev.stages[i], open = isOpen(ev, i);
+    var state = s.verified ? "done" : (i === firstActiveIndex(ev) ? "active" : "todo");
+    var sub = s.verified ? (s.viaJob ? "Real topshiriq orqali tasdiqlangan" : "Tasdiqlandi") : s.doneCount + "/" + s.tasks.length + " topshiriq · ~" + s.hours + " soat";
+    var chip = s.verified ? '<span class="chip ok">Tayyor</span>' : '<span class="chip ' + (s.must ? "warn" : "") + '">' + (s.must ? "Majburiy" : "Afzallik") + "</span>";
+    var body = open
+      ? '<div class="stage-body"><p>' + esc(s.why) + "</p><h4>Qayerda o'rganish</h4>" + s.resources.map(resHtml).join("") +
+        "<h4>Topshiriqlar</h4>" + s.tasks.map(tkHtml).join("") + "</div>"
+      : "";
+    return '<article class="stage ' + state + (open ? " open" : "") + ' rise" style="--i:' + Math.min(i + 2, 8) + '">' +
+      '<span class="node">' + (s.verified ? icon("check", 18) : i + 1) + "</span>" +
+      '<div class="card stage-card"><button class="stage-head" data-act="toggle-stage" data-id="' + s.id + '" aria-expanded="' + open + '">' +
+      '<span class="grow"><b>' + esc(s.skill.name) + "</b><span>" + sub + "</span></span>" + chip + icon("chevron", 20) + "</button>" + body + "</div></article>";
+  }
+  function finalStage(ev) {
+    var st = A.state, inner;
+    if (st.recommended) {
+      inner = '<div class="row"><span class="tile lime">' + icon("shield", 22) + '</span><div class="grow"><b>Tavsiya ro\'yxatida</b><p class="muted small">Profilingiz ish beruvchilarga ko\'rsatishga tayyor.</p></div></div>';
+    } else if (ev.ready) {
+      inner = '<div class="row"><span class="tile lime">' + icon("shield", 22) + '</span><div class="grow"><b>Siz tayyorsiz!</b><p class="muted small">Majburiy ko\'nikmalar tasdiqlandi. Tavsiyaga qo\'shilishingiz mumkin.</p></div></div>' +
+        '<button class="btn lime block" style="margin-top:14px" data-act="recommend">Tavsiya ro\'yxatiga qo\'shilish</button>';
+    } else {
+      inner = '<div class="row"><span class="tile">' + icon("lock", 22) + '</span><div class="grow"><b>Ish beruvchiga tavsiya</b><p class="muted small">Majburiy ko\'nikmalar tasdiqlangach ochiladi. Qoldi: ' + ev.missingMust.length + " ta.</p></div></div>";
+    }
+    return '<article class="stage final ' + (ev.ready ? "ready" : "") + ' rise" style="--i:8"><span class="node">' + icon(ev.ready ? "check" : "lock", 16) +
+      '</span><div class="card">' + inner + "</div></article>";
+  }
+
+  S.plan = function (ctx) {
+    var st = A.state, ev = E.evaluate(st);
+    if (!ev) {
+      return {
+        html: '<h1 class="h1 rise">O\'sish rejasi</h1>' + emptyCard("route", "Reja hali yo'q",
+          "Vakansiya yuboring: yetishmayotgan ko'nikmalar uchun bosqichma-bosqich reja tuzamiz.",
+          '<button class="btn block" style="margin-top:16px" data-act="go" data-to="/analyze">' + icon("sparkles") + " Vakansiya tahlili</button>")
+      };
+    }
+    var taskPct = ev.allTasks ? Math.round(100 * ev.doneTasks / ev.allTasks) : 100;
+    var closed = ev.stages.filter(function (s) { return s.verified; }).length;
+    var skillPct = ev.stages.length ? Math.round(100 * closed / ev.stages.length) : 100;
+    var anim = ctx.entering;
+    var h = '<div class="rise"><h1 class="h1">O\'sish rejasi</h1><p class="muted" style="margin-top:6px">' + esc(st.target.title) + "</p></div>" +
+      '<section class="card plan-sum rise" style="--i:1;margin-top:16px"><div class="row">' +
+      U.ring(ev.score, { size: 96, stroke: 9, cls: "surf", sub: "tayyorlik", animate: anim }) +
+      '<div class="grow"><div class="row between small"><span class="muted">Topshiriqlar</span><b>' + ev.doneTasks + "/" + ev.allTasks + "</b></div>" + U.bar(taskPct, anim ? undefined : false) +
+      '<div class="row between small" style="margin-top:12px"><span class="muted">Ko\'nikmalar</span><b>' + closed + "/" + ev.stages.length + "</b></div>" + U.bar(skillPct, anim ? undefined : false) +
+      "</div></div></section>";
+    if (!ev.stages.length) {
+      h += emptyCard("check", "Rezyumeingiz hamma talabni qoplaydi", "Bu vakansiya uchun yetishmayotgan ko'nikma yo'q.");
+    } else {
+      h += '<div class="path">' + ev.stages.map(function (s, i) { return stageHtml(ev, i); }).join("") + finalStage(ev) + "</div>";
+    }
+    return { html: h };
+  };
+
+  ACT["toggle-stage"] = function (el) {
+    var ev = E.evaluate(A.state), id = el.dataset.id, idx = -1;
+    ev.stages.forEach(function (s, i) { if (s.id === id) idx = i; });
+    A.open[id] = !isOpen(ev, idx);
+    T.haptic("light");
+    A.rerender();
+  };
+  ACT.recommend = function () {
+    A.state.recommended = true;
+    A.save();
+    T.haptic("success");
+    U.burst();
+    U.toast("Profilingiz tavsiya ro'yxatiga qo'shildi");
+    A.rerender();
+  };
+  ACT.unrecommend = function () {
+    A.state.recommended = false;
+    A.save();
+    A.rerender();
+  };
+
+  /* ======================================================================
+     TOPSHIRIQ
+     ====================================================================== */
+  function critItems(t, res) {
+    return t.criteria.map(function (c, i) {
+      var r = res && res[i];
+      var cls = r ? (r.ok ? "ok" : "bad") : "";
+      return '<li class="' + cls + '"><span class="mark">' + (r ? icon(r.ok ? "check" : "x", 14) : "") + "</span><span>" + rich(c.t) +
+        (r && !r.ok && r.hint ? "<small>" + esc(r.hint) + "</small>" : "") + "</span></li>";
+    }).join("");
+  }
+  function resultPanel(ok, gainHtml) {
+    if (ok) {
+      return '<section class="card result pass"><div class="row"><span class="tile ok">' + icon("shield", 22) + '</span><div class="grow"><h3 class="h3">Topshiriq tasdiqlandi</h3>' +
+        '<p class="muted small">Natija profilingizdagi tasdiqlangan tajribaga qo\'shildi.</p></div></div>' + (gainHtml || "") + "</section>";
+    }
+    return '<section class="card result fail"><div class="row"><span class="tile warn">' + icon("alert", 22) + '</span><div class="grow"><h3 class="h3">Hali tayyor emas</h3>' +
+      '<p class="muted small">Qizil belgilangan mezonlarni to\'ldirib, qayta yuboring. Har birining ostida maslahat bor.</p></div></div></section>';
+  }
+  function taskDock(id, done) {
+    if (done) {
+      var nt = E.nextTask(A.state);
+      if (nt) {
+        return '<div class="dock-in stack"><button class="btn block" data-act="go" data-to="/task/' + nt.task.id + '">Keyingi topshiriq ' + icon("arrowRight") +
+          '</button><button class="btn ghost block" data-act="go" data-to="/plan">Rejaga qaytish</button></div>';
+      }
+      return '<div class="dock-in"><button class="btn block" data-act="go" data-to="/plan">Rejaga qaytish</button></div>';
+    }
+    var f = E.findTask(id), v = (A.draft["task:" + id] || "").trim();
+    return '<div class="dock-in"><button id="checkbtn" class="btn block" data-act="check-task" data-id="' + id + '"' +
+      (v.length >= (f.task.min || 10) ? "" : " disabled") + ">" + icon("check") + ' Tekshirish</button>' +
+      '<p class="dock-cap">Namuna rejim: javob hozircha kalit so\'zlar bo\'yicha tekshiriladi</p></div>';
+  }
+
+  S.task = function (ctx) {
+    var id = ctx.params[0], f = E.findTask(id);
+    if (!f) return { redirect: "/plan" };
+    var t = f.task, d = A.state.done[id], done = !!d;
+    var val = done ? d.answer : (A.draft["task:" + id] || "");
+    var ro = done ? " readonly" : "";
+    var ph = t.ph || (t.type === "code" ? "Kodni shu yerga yozing…" : "Javobingizni yozing…");
+    var field = t.type === "link"
+      ? '<input id="ans" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" data-field="task:' + id + '" placeholder="' + esc(ph) + '" value="' + esc(val) + '"' + ro + ">"
+      : '<textarea id="ans" class="' + (t.type === "code" ? "code" : "") + '" rows="' + (t.type === "code" ? 9 : 6) + '" spellcheck="false" autocapitalize="off" data-field="task:' + id + '" placeholder="' + esc(ph) + '"' + ro + ">" + esc(val) + "</textarea>";
+    var typeLabel = t.type === "link" ? "Havola" : (t.type === "code" ? "Kod yozish" : "Matnli javob");
+    var allOk = done ? t.criteria.map(function (c) { return { ok: true, hint: "" }; }) : null;
+    return {
+      title: "Topshiriq", back: "/plan",
+      html: '<div class="task-head rise"><div class="chips"><span class="chip brand">' + esc(f.skill.name) + '</span><span class="chip">' + icon("clock", 14) + " ~" + t.mins +
+        ' daqiqa</span><span class="chip">' + typeLabel + '</span></div><h1 class="h2" style="font-size:24px">' + esc(t.title) + "</h1></div>" +
+        '<section class="card rise" style="--i:1;margin-top:14px"><h3 class="h3" style="margin-bottom:8px">Vazifa</h3><p class="brief">' + rich(t.brief) + "</p></section>" +
+        '<section class="card rise" style="--i:2;margin-top:12px"><h3 class="h3">Tekshiruv mezonlari</h3><ul class="crit" id="crit">' + critItems(t, allOk) + "</ul></section>" +
+        '<div class="field rise" style="--i:3;margin-top:16px"><label for="ans">Javobingiz</label>' + field + "</div>" +
+        '<div id="cres">' + (done ? resultPanel(true) : "") + "</div>",
+      dock: taskDock(id, done),
+      after: function () {
+        A.onInput["task:" + id] = function (val2) {
+          var b = $("#checkbtn");
+          if (b) b.disabled = val2.trim().length < (t.min || 10);
+        };
+      }
+    };
+  };
+
+  ACT["check-task"] = function (el) {
+    var id = el.dataset.id, f = E.findTask(id);
+    if (!f) return;
+    var ans = (A.draft["task:" + id] || "").trim();
+    var btn = $("#checkbtn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Tekshirilmoqda…';
+    setTimeout(function () {
+      if (!$("#cres")) return; // foydalanuvchi ketib qolgan
+      var r = E.check(f.task, ans);
+      $("#crit").innerHTML = critItems(f.task, r.res);
+      if (r.passed) {
+        var before = E.evaluate(A.state);
+        A.state.done[id] = { at: new Date().toISOString(), answer: ans };
+        A.save();
+        var after = E.evaluate(A.state);
+        var gain = "";
+        if (before && after && after.score !== before.score) {
+          gain = '<span class="chip lime gain">Tayyorlik ' + before.score + "% → " + after.score + "%</span>";
+        }
+        var stg = after && after.stages.filter(function (s) { return s.id === f.skill.id; })[0];
+        if (stg && stg.verified) gain += ' <span class="chip ok gain">' + icon("check", 14) + " " + esc(f.skill.name) + " tasdiqlandi</span>";
+        $("#cres").innerHTML = resultPanel(true, gain);
+        $("#ans").readOnly = true;
+        A.setDock(taskDock(id, true));
+        T.haptic("success");
+        U.burst();
+        $("#cres").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        $("#cres").innerHTML = resultPanel(false);
+        btn.disabled = false;
+        btn.innerHTML = icon("refresh") + " Qayta tekshirish";
+        T.haptic("error");
+        $("#crit").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 900);
+  };
+
+  /* ======================================================================
+     REAL TOPSHIRIQLAR
+     ====================================================================== */
+  S.jobs = function () {
+    var st = A.state;
+    var list = D.JOBS.map(function (j, i) {
+      var chips = '<span class="chip">' + icon("clock", 14) + " " + j.hours + ' soat</span><span class="chip">' + esc(j.level) + "</span>" +
+        j.skills.map(function (id) { return '<span class="chip brand">' + esc(skillName(id)) + "</span>"; }).join("") + statusChip(st.jobs[j.id]);
+      return '<button class="card job rise" style="--i:' + (i + 2) + '" data-act="go" data-to="/job/' + j.id + '"><div class="row">' +
+        '<span class="logo" style="--c1:' + j.c1 + ";--c2:" + j.c2 + '">' + j.initial + '</span><div class="grow"><b>' + esc(j.title) +
+        '</b><span class="muted small">' + esc(j.company) + '</span></div></div><div class="chips">' + chips + "</div></button>";
+    }).join("");
+    return {
+      html: '<div class="rise"><h1 class="h1">Real topshiriqlar</h1><p class="muted" style="margin-top:8px">Kompaniyalar bergan kichik vazifalar. Bajargan ishingiz profilingizda tasdiqlangan tajriba bo\'lib turadi.</p></div>' +
+        '<div class="notice rise" style="--i:1;margin-top:16px"><span>' + icon("info", 18) + "</span><p>Hozircha bular namuna kompaniyalar. Haqiqiy hamkorlar keyingi bosqichda qo'shiladi.</p></div>" + list
+    };
+  };
+
+  S.job = function (ctx) {
+    var j = D.job(ctx.params[0]);
+    if (!j) return { redirect: "/jobs" };
+    var js = A.state.jobs[j.id];
+    var val = A.draft["job:" + j.id] || "";
+    var status = "", field = "", dock;
+    if (js && js.status === "verified") {
+      status = '<section class="card result pass rise" style="--i:3;margin-top:14px"><div class="row"><span class="tile ok">' + icon("shield", 22) + '</span><div class="grow"><h3 class="h3">Tasdiqlangan tajriba</h3>' +
+        '<p class="muted small">Kompaniya ishingizni qabul qildi. ' + esc(j.skills.map(skillName).join(", ")) + " ko'nikmasi tasdiqlandi.</p></div></div></section>";
+      dock = '<div class="dock-in"><button class="btn block" data-act="go" data-to="/jobs" data-replace="1">Barcha topshiriqlar</button></div>';
+    } else if (js) {
+      status = '<section class="card result fail rise" style="--i:3;margin-top:14px"><div class="row"><span class="tile warn">' + icon("clock", 22) + '</span><div class="grow"><h3 class="h3">Kompaniya ko\'rib chiqmoqda</h3>' +
+        '<p class="muted small">Yuborilgan havola: ' + esc(js.link) + "</p></div></div>" +
+        '<p class="hint small" style="margin-top:10px">Namuna rejim: kompaniya tomoni hali ulanmagan, shuning uchun natija o\'z-o\'zidan kelmaydi.</p></section>';
+      dock = '<div class="dock-in"><button class="btn block" data-act="go" data-to="/jobs" data-replace="1">Barcha topshiriqlar</button></div>';
+    } else {
+      field = '<div class="field rise" style="--i:3;margin-top:16px"><label for="jl">Natija havolasi</label>' +
+        '<input id="jl" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" data-field="job:' + j.id + '" placeholder="https://github.com/foydalanuvchi/loyiha" value="' + esc(val) + '"></div>';
+      dock = '<div class="dock-in"><button id="jobbtn" class="btn block" data-act="submit-job" data-id="' + j.id + '"' + (D.util.repoUrl(val) ? "" : " disabled") + ">" + icon("send") + " Yuborish</button></div>";
+    }
+    return {
+      title: "Real topshiriq", back: "/jobs",
+      html: '<div class="row rise"><span class="logo" style="--c1:' + j.c1 + ";--c2:" + j.c2 + '">' + j.initial + '</span><div class="grow"><b>' + esc(j.company) +
+        '</b><div class="chips" style="margin-top:4px"><span class="chip warn">Namuna kompaniya</span></div></div></div>' +
+        '<h1 class="h2 rise" style="--i:1;font-size:24px;margin-top:16px">' + esc(j.title) + "</h1>" +
+        '<div class="chips rise" style="--i:1;margin-top:12px"><span class="chip">' + icon("clock", 14) + " " + j.hours + ' soat</span><span class="chip">' + esc(j.level) + "</span>" +
+        j.skills.map(function (id) { return '<span class="chip brand">' + esc(skillName(id)) + "</span>"; }).join("") + "</div>" +
+        '<section class="card rise" style="--i:2;margin-top:16px"><h3 class="h3" style="margin-bottom:8px">Vazifa</h3><p class="brief">' + esc(j.brief) + "</p>" +
+        '<h3 class="h3" style="margin:16px 0 4px">Topshirish kerak</h3><ul class="deliver">' + j.deliver.map(function (x) { return "<li>" + icon("check", 18) + "<span>" + esc(x) + "</span></li>"; }).join("") + "</ul></section>" +
+        status + field,
+      dock: dock,
+      after: function () {
+        A.onInput["job:" + j.id] = function (v) {
+          var b = $("#jobbtn");
+          if (b) b.disabled = !D.util.repoUrl(v);
+        };
+      }
+    };
+  };
+
+  ACT["submit-job"] = function (el) {
+    var id = el.dataset.id, link = (A.draft["job:" + id] || "").trim();
+    if (!D.util.repoUrl(link)) { U.toast("To'g'ri GitHub havolasini kiriting"); T.haptic("error"); return; }
+    A.state.jobs[id] = { status: "review", at: new Date().toISOString(), link: link };
+    A.save();
+    T.haptic("success");
+    U.toast("Yuborildi. Kompaniya ko'rib chiqadi.");
+    A.rerender();
+  };
+
+  /* ======================================================================
+     PROFIL
+     ====================================================================== */
+  S.me = function (ctx) {
+    var st = A.state, ev = E.evaluate(st), who = A.me(), hist = E.history(st), r = st.resume;
+    var track = null, lv = null;
+    D.TRACKS.forEach(function (t) { if (r && t.id === r.track) track = t; });
+    D.LEVELS.forEach(function (l) { if (r && l.v === r.years) lv = l; });
+
+    var h = '<section class="prof rise">' + U.avatar(who, 84) + '<h1 class="h1">' + esc(who.name) + '</h1><div class="chips">' +
+      (who.username ? '<span class="chip">@' + esc(who.username) + "</span>" : "") +
+      (track ? '<span class="chip brand">' + esc(track.name) + "</span>" : "") +
+      (lv ? '<span class="chip">' + esc(lv.t) + "</span>" : "") + "</div></section>";
+
+    if (!ev) {
+      h += '<section class="card rise" style="--i:1;margin-top:18px"><div class="row"><span class="tile brand">' + icon("target", 22) +
+        '</span><div class="grow"><b>Tayyorlik hisoblanmagan</b><p class="muted small">Vakansiya yuboring, darajangizni hisoblaymiz.</p></div></div>' +
+        '<button class="btn block" style="margin-top:14px" data-act="go" data-to="/analyze">Vakansiya yuborish</button></section>';
+    } else {
+      var reco;
+      if (st.recommended) {
+        reco = '<div class="row between" style="margin-top:14px"><span class="chip ok">' + icon("check", 14) + ' Tavsiya ro\'yxatida</span><button class="link" data-act="unrecommend">Bekor qilish</button></div>' +
+          '<p class="hint small" style="margin-top:6px">Ish beruvchi tomoni keyingi bosqichda ulanadi.</p>';
+      } else if (ev.ready) {
+        reco = '<button class="btn lime block" style="margin-top:14px" data-act="recommend">Tavsiya ro\'yxatiga qo\'shilish</button>';
+      } else {
+        reco = '<button class="btn soft block" style="margin-top:14px" data-act="go" data-to="/plan" data-replace="1">Rejani davom ettirish</button>';
+      }
+      h += '<section class="card rise" style="--i:1;margin-top:18px"><div class="row">' +
+        U.ring(ev.score, { size: 84, stroke: 8, cls: "surf", animate: ctx.entering }) +
+        '<div class="grow"><b>' + esc(st.target.title) + '</b><p class="muted small" style="margin-top:2px">' +
+        (ev.ready ? "Majburiy ko'nikmalar tayyor" : "Yana " + ev.missingMust.length + " ta majburiy ko'nikma qoldi") + "</p></div></div>" + reco + "</section>";
+    }
+
+    h += '<div class="rise" style="--i:2">' + sec("Tasdiqlangan tajriba", hist.length ? '<span class="count">' + hist.length + "</span>" : "");
+    if (hist.length) {
+      h += '<section class="card"><ul class="xp">' + hist.map(function (x) {
+        return '<li><span class="tile ' + (x.kind === "job" ? "lime" : "ok") + '">' + icon(x.kind === "job" ? "briefcase" : "shield", 20) + '</span><div class="grow"><b>' + esc(x.title) +
+          "</b><span>" + (x.kind === "job" ? "Real topshiriq · " : "Amaliy topshiriq · ") + esc(x.sub) + " · " + U.fmtDate(x.at) + '</span></div><span class="chip ok">' + icon("check", 14) + "</span></li>";
+      }).join("") + "</ul></section>";
+    } else {
+      h += '<section class="card flat"><p class="muted">Hali topshiriq bajarilmagan. Birinchi topshiriqni bajaring: u shu yerda tasdiqlangan tajriba bo\'lib turadi.</p></section>';
+    }
+    h += "</div>";
+
+    var verified = ev ? ev.stages.filter(function (s) { return s.verified; }).map(function (s) { return s.id; }) : [];
+    var missing = ev ? ev.missing.map(function (i) { return i.id; }) : [];
+    var own = r ? r.skills : [];
+    var chips = verified.map(function (id) { return '<span class="chip ok">' + icon("check", 14) + " " + esc(skillName(id)) + "</span>"; }).join("") +
+      own.map(function (id) { return '<span class="chip brand">' + esc(skillName(id)) + "</span>"; }).join("") +
+      missing.map(function (id) { return '<span class="chip outline">' + esc(skillName(id)) + "</span>"; }).join("");
+    if (chips) {
+      h += '<div class="rise" style="--i:3">' + sec("Ko'nikmalar") + '<div class="chips">' + chips + "</div>" +
+        '<p class="hint xs" style="margin-top:10px">Yashil — tasdiqlangan · ko\'k — rezyumeda · punktir — hali yetishmayapti</p></div>';
+    }
+
+    h += '<section class="card rows rise" style="--i:4;margin-top:24px">' +
+      '<button class="rowitem" data-act="go" data-to="/resume"><span class="tile">' + icon("file", 20) + '</span><span class="grow"><b>Rezyume</b><span>' + (r ? r.skills.length + " ta ko'nikma · tahrirlash" : "Yaratilmagan") + "</span></span>" + icon("chevron", 18) + "</button>" +
+      '<button class="rowitem" data-act="go" data-to="/analyze"><span class="tile">' + icon("target", 20) + '</span><span class="grow"><b>Vakansiyani almashtirish</b><span>Yangi e\'lonni tahlil qilish</span></span>' + icon("chevron", 18) + "</button>" +
+      '<button class="rowitem danger" data-act="reset"><span class="tile">' + icon("trash", 20) + '</span><span class="grow"><b>Ma\'lumotlarni tozalash</b><span>Barcha natijalar o\'chiriladi</span></span></button></section>' +
+      '<p class="foot-note">' + esc(D.APP.name) + " " + D.APP.version + " · namuna rejim. Ma'lumotlar faqat shu qurilmada saqlanadi.</p>";
+    return { html: h };
+  };
+
+  /* ======================================================================
+     REZYUME: tanlov -> (matn | savol-javob) -> tekshiruv
+     ====================================================================== */
+  var TRACK_BY = {};
+  D.TRACKS.forEach(function (t) { TRACK_BY[t.id] = t; });
+
+  function rsInit(mode) {
+    var r = A.state.resume, u = T.user();
+    A.rs = {
+      mode: mode, step: 0, log: [], busy: false, typing: false, sel: null,
+      name: r ? r.name : (u ? u.first : ""), track: r ? r.track : "", years: r ? r.years : null,
+      skills: r ? r.skills.slice() : [], about: r ? r.about : "", source: r ? r.source : "", text: r ? (r.text || "") : ""
+    };
+    A.draft["rs.name"] = A.rs.name;
+    A.draft["rs.about"] = A.rs.about;
+    A.draft["rs.paste"] = "";
+    A.draft.chat = "";
+  }
+
+  var CHAT = [
+    { key: "name", kind: "text", ph: "Ismingiz", ask: function () { return "Salom! Men rezyumeingizni birga tuzaman. Avval tanishib olaylik: ismingiz nima?"; } },
+    { key: "track", kind: "single", ask: function (rs) { return rs.name + ", qaysi yo'nalishda ishlamoqchisiz?"; },
+      opts: function () { return D.TRACKS.map(function (t) { return { v: t.id, t: t.name }; }); } },
+    { key: "skills", kind: "multi", ask: function () { return "Qaysi texnologiyalarni bilasiz? Bir nechtasini tanlashingiz mumkin."; },
+      opts: function (rs) { return (TRACK_BY[rs.track] || TRACK_BY.backend).skills.map(function (id) { return { v: id, t: skillName(id) }; }); } },
+    { key: "years", kind: "single", ask: function () { return "Qancha amaliy tajribangiz bor? O'quv va shaxsiy loyihalar ham hisobga olinadi."; },
+      opts: function () { return D.LEVELS.map(function (l) { return { v: l.v, t: l.t }; }); } },
+    { key: "about", kind: "text", optional: true, long: true, ph: "Masalan: 3-kurs talabasiman, Telegram bot yozganman…",
+      ask: function () { return "Oxirgi savol: qilgan loyihalaringiz yoki o'qigan joyingiz haqida qisqacha yozing. Xohlamasangiz, o'tkazib yuboring."; } }
+  ];
+
+  function chatHtml() {
+    var rs = A.rs;
+    return rs.log.map(function (m) { return '<div class="msg ' + m.who + '">' + esc(m.text) + "</div>"; }).join("") +
+      (rs.typing ? '<div class="msg bot typing"><i></i><i></i><i></i></div>' : "");
+  }
+  function chatDock() {
+    var rs = A.rs;
+    if (rs.busy || rs.step >= CHAT.length) return "";
+    var q = CHAT[rs.step];
+    if (q.kind === "text") {
+      var v = A.draft.chat || "";
+      var input = q.long
+        ? '<textarea id="chat-in" rows="2" data-field="chat" placeholder="' + esc(q.ph) + '">' + esc(v) + "</textarea>"
+        : '<input id="chat-in" type="text" data-field="chat" autocomplete="off" placeholder="' + esc(q.ph) + '" value="' + esc(v) + '">';
+      return '<div class="dock-in"><div class="composer">' + input + '<button class="send" id="chat-send" data-act="chat-send" aria-label="Yuborish"' +
+        (q.optional || v.trim() ? "" : " disabled") + ">" + icon("send", 22) + "</button></div>" +
+        (q.optional ? '<button class="link" style="margin-top:8px" data-act="chat-skip">O\'tkazib yuborish</button>' : "") + "</div>";
+    }
+    var opts = q.opts(rs);
+    if (q.kind === "single") {
+      return '<div class="dock-in"><div class="chips dock-chips">' + opts.map(function (o) {
+        return '<button class="chip" data-act="chat-pick" data-v="' + esc(o.v) + '" data-t="' + esc(o.t) + '">' + esc(o.t) + "</button>";
+      }).join("") + "</div></div>";
+    }
+    var sel = rs.sel || [];
+    return '<div class="dock-in"><div class="chips dock-chips">' + opts.map(function (o) {
+      return '<button class="chip" data-act="chat-toggle" data-v="' + esc(o.v) + '" aria-pressed="' + (sel.indexOf(o.v) !== -1) + '">' + esc(o.t) + "</button>";
+    }).join("") + '</div><button class="btn block" data-act="chat-done">' + (sel.length ? "Davom etish · " + sel.length + " ta" : "Hozircha hech biri") + "</button></div>";
+  }
+  function refreshChat() {
+    var c = $("#chat");
+    if (!c) return;
+    c.innerHTML = chatHtml();
+    A.setDock(chatDock());
+    window.scrollTo(0, document.body.scrollHeight);
+    var inp = $("#chat-in");
+    if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
+  }
+  function botSay(i) {
+    var rs = A.rs, q = CHAT[i];
+    rs.busy = true; rs.typing = true;
+    refreshChat();
+    setTimeout(function () {
+      if (A.rs !== rs) return;
+      rs.typing = false; rs.busy = false;
+      rs.log.push({ who: "bot", text: q.ask(rs) });
+      rs.sel = q.kind === "multi" ? rs.skills.slice() : null;
+      refreshChat();
+    }, 650);
+  }
+  function chatStart() {
+    var rs = A.rs;
+    rs.mode = "chat"; rs.step = 0; rs.log = []; rs.name = ""; rs.skills = []; rs.track = ""; rs.years = null; rs.about = "";
+    A.draft.chat = "";
+    botSay(0);
+    A.rerender({ fresh: true });
+  }
+  function finishChat() {
+    var rs = A.rs;
+    rs.busy = true; rs.typing = true;
+    refreshChat();
+    setTimeout(function () {
+      if (A.rs !== rs) return;
+      rs.typing = false;
+      rs.log.push({ who: "bot", text: "Rahmat, " + rs.name + "! Rezyumeingiz tayyor. Ko'nikmalarni tekshirib, saqlang." });
+      refreshChat();
+      setTimeout(function () {
+        if (A.rs !== rs) return;
+        rs.mode = "review"; rs.source = "chat";
+        A.draft["rs.name"] = rs.name; A.draft["rs.about"] = rs.about || "";
+        A.rerender({ fresh: true });
+      }, 1100);
+    }, 650);
+  }
+  function answer(q, value, label) {
+    var rs = A.rs;
+    rs[q.key] = value;
+    rs.log.push({ who: "me", text: label });
+    A.draft.chat = "";
+    rs.step++;
+    T.haptic("light");
+    if (rs.step < CHAT.length) botSay(rs.step); else finishChat();
+  }
+
+  ACT["chat-send"] = function () {
+    var rs = A.rs;
+    if (!rs || rs.busy || rs.mode !== "chat") return;
+    var q = CHAT[rs.step], v = (A.draft.chat || "").trim();
+    if (!v && !q.optional) return;
+    answer(q, v, v || "O'tkazib yuborish");
+  };
+  ACT["chat-skip"] = function () { if (A.rs && !A.rs.busy) answer(CHAT[A.rs.step], "", "O'tkazib yuborish"); };
+  ACT["chat-pick"] = function (el) {
+    var q = CHAT[A.rs.step], v = el.dataset.v;
+    if (q.key === "years") v = parseFloat(v);
+    answer(q, v, el.dataset.t);
+  };
+  ACT["chat-toggle"] = function (el) {
+    var rs = A.rs, v = el.dataset.v, i = rs.sel.indexOf(v);
+    if (i === -1) rs.sel.push(v); else rs.sel.splice(i, 1);
+    T.haptic("select");
+    A.setDock(chatDock());
+  };
+  ACT["chat-done"] = function () {
+    var rs = A.rs, names = rs.sel.map(skillName);
+    answer(CHAT[rs.step], rs.sel.slice(), names.length ? names.join(", ") : "Hozircha hech biri");
+  };
+  A.onInput.chat = function (val) {
+    var b = $("#chat-send");
+    if (b && A.rs && CHAT[A.rs.step]) b.disabled = !val.trim() && !CHAT[A.rs.step].optional;
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target && e.target.id === "chat-in" && e.target.tagName === "INPUT") {
+      e.preventDefault();
+      ACT["chat-send"]();
+    }
+  });
+
+  function resumeChoose() {
+    return {
+      title: "Rezyume",
+      html: '<div class="rise"><h1 class="h1">Rezyumeingiz bormi?</h1><p class="muted" style="margin-top:8px">Rezyume bo\'lmasa ham muammo yo\'q: bir necha savol bilan uni birga tuzamiz.</p></div>' +
+        '<button class="card choice rise" style="--i:1;margin-top:22px" data-act="rs-mode" data-m="paste"><span class="tile brand">' + icon("file", 24) +
+        '</span><span class="grow"><b>Rezyumem bor</b><span>Matnni joylashtiring yoki fayl yuklang</span></span>' + icon("chevron", 20) + "</button>" +
+        '<button class="card choice rise" style="--i:2" data-act="rs-mode" data-m="chat"><span class="tile lime">' + icon("sparkles", 24) +
+        '</span><span class="grow"><b>Yo\'q, savollar bering</b><span>5 ta qisqa savol: rezyume tayyor</span></span>' + icon("chevron", 20) + "</button>"
+    };
+  }
+
+  function resumePaste() {
+    var v = A.draft["rs.paste"] || "";
+    return {
+      title: "Rezyume",
+      html: '<div class="rise"><h1 class="h1">Rezyume matni</h1><p class="muted" style="margin-top:8px">Rezyumeingiz matnini joylashtiring yoki .txt fayl yuklang. Ko\'nikmalaringizni o\'zimiz topamiz.</p></div>' +
+        '<div class="field rise" style="--i:1;margin-top:18px"><label for="rs-paste">Matn</label>' +
+        '<textarea id="rs-paste" rows="12" data-field="rs.paste" placeholder="Ism, ta\'lim, ko\'nikmalar, loyihalar…">' + esc(v) + "</textarea>" +
+        '<div class="field-foot"><label class="link" for="rs-file" style="cursor:pointer">' + icon("upload", 16) + ' Fayl yuklash</label><span class="hint small" id="rs-n">' + v.length + " belgi</span></div>" +
+        '<input id="rs-file" type="file" accept=".txt,.md,.pdf,.doc,.docx" hidden></div>',
+      dock: '<div class="dock-in"><button id="rs-next" class="btn block" data-act="rs-paste-next"' + (v.trim().length >= 30 ? "" : " disabled") + ">Davom etish " + icon("arrowRight") + "</button></div>",
+      after: function () {
+        function upd(val) {
+          var n = $("#rs-n"), b = $("#rs-next");
+          if (n) n.textContent = val.length + " belgi";
+          if (b) b.disabled = val.trim().length < 30;
+        }
+        A.onInput["rs.paste"] = upd;
+        var fi = $("#rs-file");
+        if (fi) fi.addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          if (/\.(txt|md)$/i.test(f.name)) {
+            var fr = new FileReader();
+            fr.onload = function () {
+              var t = String(fr.result || "").slice(0, 8000);
+              $("#rs-paste").value = t;
+              A.draft["rs.paste"] = t;
+              upd(t);
+            };
+            fr.readAsText(f);
+          } else {
+            U.toast("PDF va Word fayllarni o'qish serverga ulangach ishlaydi. Hozircha matnni nusxalab joylashtiring.");
+          }
+          e.target.value = "";
+        });
+      }
+    };
+  }
+
+  // Yo'nalishni taxmin qilish: avval matndagi aniq so'z, so'ng ko'nikmalar kesishmasi
+  function guessTrack(skills, text) {
+    var t = String(text || "").toLowerCase();
+    var words = [
+      ["fullstack", /full[\s-]?stack/], ["frontend", /front[\s-]?end|frontend/], ["backend", /back[\s-]?end|backend/],
+      ["mobile", /mobil|android|\bios\b/], ["data", /data\s+(scien|analy|eng)|ma'lumotlar tahlil|sun'iy intellekt/], ["qa", /\bqa\b|tester|testlovchi/]
+    ];
+    for (var i = 0; i < words.length; i++) { if (words[i][1].test(t)) return words[i][0]; }
+    var best = "", bestN = 0;
+    D.TRACKS.forEach(function (tr) {
+      var n = 0;
+      tr.skills.forEach(function (id) { if (skills.indexOf(id) !== -1) n++; });
+      if (n > bestN) { bestN = n; best = tr.id; }
+    });
+    return best;
+  }
+
+  function guessName(text) {
+    var first = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean)[0] || "";
+    if (first.length <= 40 && first.split(/\s+/).length <= 4 && !/[\d@:\/]/.test(first)) return first;
+    return "";
+  }
+
+  ACT["rs-mode"] = function (el) {
+    if (el.dataset.m === "chat") chatStart();
+    else { A.rs.mode = "paste"; A.rerender({ fresh: true }); }
+  };
+  ACT["rs-paste-next"] = function () {
+    var rs = A.rs, text = A.draft["rs.paste"] || "";
+    rs.skills = E.detectIds(text);
+    rs.years = nearestLevel(E.years(text));
+    rs.track = guessTrack(rs.skills, text);
+    rs.source = "paste"; rs.text = text.slice(0, 8000);
+    var u = T.user();
+    A.draft["rs.name"] = guessName(text) || (u ? u.first : "");
+    A.draft["rs.about"] = "";
+    rs.mode = "review";
+    A.rerender({ fresh: true });
+  };
+
+  function resumeReview() {
+    var rs = A.rs, chosen = rs.skills;
+    var list = D.COMMON.concat(chosen.filter(function (id) { return D.COMMON.indexOf(id) === -1; }));
+    return {
+      title: "Rezyume",
+      html: '<div class="rise"><h1 class="h1">' + (rs.source === "chat" ? "Rezyumeingiz tayyor" : "Rezyumeni tekshiring") + '</h1><p class="muted" style="margin-top:8px">Ma\'lumotlarni to\'g\'rilang va saqlang.</p></div>' +
+        '<section class="card rise" style="--i:1;margin-top:16px">' +
+        '<div class="rfield"><label for="rs-name">Ism</label><input id="rs-name" type="text" data-field="rs.name" autocomplete="off" value="' + esc(A.draft["rs.name"] || "") + '" placeholder="Ismingiz"></div>' +
+        '<div class="rfield"><label>Yo\'nalish</label><div class="chips">' + D.TRACKS.map(function (t) {
+          return '<button class="chip" data-act="rs-track" data-v="' + t.id + '" aria-pressed="' + (rs.track === t.id) + '">' + esc(t.name) + "</button>";
+        }).join("") + "</div></div>" +
+        '<div class="rfield"><label>Tajriba</label><div class="chips">' + D.LEVELS.map(function (l) {
+          return '<button class="chip" data-act="rs-years" data-v="' + l.v + '" aria-pressed="' + (rs.years === l.v) + '">' + esc(l.t) + "</button>";
+        }).join("") + "</div></div>" +
+        '<div class="rfield"><label>Ko\'nikmalar · ' + chosen.length + '</label><div class="chips">' + list.map(function (id) {
+          return '<button class="chip" data-act="rs-skill" data-v="' + id + '" aria-pressed="' + (chosen.indexOf(id) !== -1) + '">' + esc(skillName(id)) + "</button>";
+        }).join("") + "</div></div>" +
+        '<div class="rfield"><label for="rs-about">O\'zingiz haqingizda</label><textarea id="rs-about" rows="4" data-field="rs.about" placeholder="Ta\'lim, loyihalar, qiziqishlar…">' + esc(A.draft["rs.about"] || "") + "</textarea></div>" +
+        "</section>" +
+        '<div class="row rise" style="--i:2;margin-top:14px"><button class="btn ghost sm grow" data-act="rs-mode" data-m="chat">' + icon("sparkles", 16) + ' Savol-javob</button>' +
+        '<button class="btn ghost sm grow" data-act="rs-mode" data-m="paste">' + icon("file", 16) + " Matndan olish</button></div>",
+      dock: '<div class="dock-in"><button class="btn block" data-act="rs-save">' + icon("check") + " Saqlash</button></div>"
+    };
+  }
+
+  ACT["rs-track"] = function (el) { A.rs.track = el.dataset.v; T.haptic("select"); A.rerender(); };
+  ACT["rs-years"] = function (el) { A.rs.years = parseFloat(el.dataset.v); T.haptic("select"); A.rerender(); };
+  ACT["rs-skill"] = function (el) {
+    var s = A.rs.skills, v = el.dataset.v, i = s.indexOf(v);
+    if (i === -1) s.push(v); else s.splice(i, 1);
+    T.haptic("select");
+    A.rerender();
+  };
+  ACT["rs-save"] = function () {
+    var rs = A.rs, name = (A.draft["rs.name"] || "").trim();
+    if (!name) { U.toast("Ismingizni kiriting"); T.haptic("error"); return; }
+    var first = !A.state.onboarded || !A.state.target;
+    A.state.resume = {
+      name: name, track: rs.track || "backend", years: rs.years == null ? 0 : rs.years, skills: rs.skills.slice(),
+      about: (A.draft["rs.about"] || "").trim(), text: rs.text || "", source: rs.source || "manual", updatedAt: new Date().toISOString()
+    };
+    A.state.onboarded = true;
+    A.save();
+    T.haptic("success");
+    U.toast("Rezyume saqlandi");
+    A.rs = null;
+    A.go(first ? "/analyze" : "/me", { replace: true });
+  };
+
+  S.resume = function () {
+    if (!A.rs) rsInit(A.state.resume ? "review" : "choose");
+    var rs = A.rs, out;
+    if (rs.mode === "choose") out = resumeChoose();
+    else if (rs.mode === "paste") out = resumePaste();
+    else if (rs.mode === "chat") out = { title: "Rezyume yaratish", html: '<div class="chat" id="chat">' + chatHtml() + "</div>", dock: chatDock(), after: function () { window.scrollTo(0, document.body.scrollHeight); } };
+    else out = resumeReview();
+    out.back = A.state.onboarded ? "/me" : "/welcome";
+    return out;
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+   Ishga Tayyor — holat, marshrutlash va ishga tushirish.
+   Holat shu qurilmada (localStorage) saqlanadi. Server keyingi bosqichda ulanadi.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var A = window.App, D = A.data, E = A.engine, U = A.ui, T = A.tg;
+  var $ = function (s) { return document.querySelector(s); };
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+
+  /* ---------- holat ---------- */
+  var KEY = "ishga-tayyor:v1";
+  function fresh() {
+    return { v: 1, onboarded: false, demo: false, resume: null, target: null, done: {}, jobs: {}, recommended: false };
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.v === 1) return s;
+    } catch (e) {}
+    return fresh();
+  }
+  A.state = load();
+  A.draft = {};      // yozilayotgan matnlar (saqlanmaydi)
+  A.open = {};       // ochiq bosqichlar
+  A.last = null;     // oxirgi tahlil (hali rejaga aylanmagan)
+  A.rs = null;       // rezyume ekrani holati
+  A.stack = [];
+  A.loaderTok = 0;
+  A.save = function () { try { localStorage.setItem(KEY, JSON.stringify(A.state)); } catch (e) {} };
+  A.loadDemo = function () { A.state = D.demoState(T.user()); A.draft = {}; A.open = {}; A.last = null; A.rs = null; A.save(); };
+  A.reset = function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    A.state = fresh(); A.draft = {}; A.open = {}; A.last = null; A.rs = null;
+  };
+  A.me = function () {
+    var u = T.user(), r = A.state.resume;
+    var name = (r && r.name) || (u && u.name) || "";
+    var first = (r && r.name && r.name.split(/\s+/)[0]) || (u && u.first) || "";
+    return { name: name || "Mehmon", first: first || "do'st", username: (u && u.username) || "", photo: (u && u.photo) || "" };
+  };
+
+  /* ---------- marshrutlar ---------- */
+  var ROUTES = [
+    { re: /^\/$/, fn: "home", tab: "home" },
+    { re: /^\/plan$/, fn: "plan", tab: "plan" },
+    { re: /^\/jobs$/, fn: "jobs", tab: "jobs" },
+    { re: /^\/me$/, fn: "me", tab: "me" },
+    { re: /^\/welcome$/, fn: "welcome", bare: true },
+    { re: /^\/resume$/, fn: "resume" },
+    { re: /^\/analyze$/, fn: "analyze" },
+    { re: /^\/result$/, fn: "result" },
+    { re: /^\/task\/([\w-]+)$/, fn: "task" },
+    { re: /^\/job\/([\w-]+)$/, fn: "job" }
+  ];
+  var TABS = [
+    { k: "home", to: "/", ic: "home", t: "Bosh" },
+    { k: "plan", to: "/plan", ic: "route", t: "Reja" },
+    { k: "jobs", to: "/jobs", ic: "briefcase", t: "Real ishlar" },
+    { k: "me", to: "/me", ic: "user", t: "Profil" }
+  ];
+
+  A.go = function (to, o) {
+    o = o || {};
+    var h = "#" + to;
+    if (location.hash === h) { render(); return; }
+    if (o.replace) { A.replacing = true; location.replace(h); }
+    else { location.hash = h; }
+  };
+  A.rerender = function (o) { render({ keep: !(o && o.fresh) }); };
+
+  function onHash() {
+    var h = location.hash || "#/";
+    if (A.replacing) {
+      A.replacing = false;
+      A.stack[A.stack.length - 1] = h;
+    } else {
+      var st = A.stack;
+      if (st.length > 1 && st[st.length - 2] === h) st.pop();
+      else if (st[st.length - 1] !== h) st.push(h);
+    }
+    render();
+  }
+  function goBack() {
+    if (A.stack.length > 1) { history.back(); return; }
+    A.go((A.route && A.route.back) || "/", { replace: true });
+  }
+
+  /* ---------- pastki dock ---------- */
+  A.setDock = function (html) {
+    var d = $("#dock"), v = $("#view");
+    d.innerHTML = html || "";
+    document.body.classList.toggle("has-dock", !!html);
+    if (html && d.firstElementChild) v.style.paddingBottom = (d.firstElementChild.offsetHeight + 20) + "px";
+    else v.style.paddingBottom = "";
+  };
+
+  /* ---------- yuklanish ekrani ---------- */
+  A.loader = function (title, steps, done) {
+    var tok = ++A.loaderTok;
+    A.setDock("");
+    var v = $("#view");
+    v.innerHTML = '<div class="loader"><div class="orb"><i></i><i></i><i></i></div><h2 class="h2">' + U.esc(title) + '</h2><ul class="lsteps">' +
+      steps.map(function (s) { return "<li>" + U.esc(s) + "</li>"; }).join("") + "</ul></div>";
+    window.scrollTo(0, 0);
+    var items = v.querySelectorAll(".lsteps li"), i = 0;
+    (function tick() {
+      if (tok !== A.loaderTok) return;
+      if (i > 0) { items[i - 1].classList.remove("on"); items[i - 1].classList.add("done"); }
+      if (i < items.length) { items[i].classList.add("on"); i++; setTimeout(tick, 560); }
+      else setTimeout(function () { if (tok === A.loaderTok) done(); }, 420);
+    })();
+  };
+
+  /* ---------- chizish ---------- */
+  function errorCard() {
+    return '<section class="card empty"><span class="tile warn">' + U.icon("alert", 26) + '</span><h3 class="h3">Kutilmagan xatolik</h3>' +
+      '<p>Sahifani yangilang yoki bosh sahifaga qayting.</p><button class="btn block" style="margin-top:16px" data-act="go" data-to="/" data-replace="1">Bosh sahifa</button></section>';
+  }
+
+  function render(opts) {
+    opts = opts || {};
+    var keep = !!opts.keep;
+    var path = (location.hash.slice(1) || "/").split("?")[0];
+    var route = null, params = [];
+    for (var i = 0; i < ROUTES.length; i++) {
+      var m = path.match(ROUTES[i].re);
+      if (m) { route = ROUTES[i]; params = m.slice(1); break; }
+    }
+    if (!route) { A.go("/", { replace: true }); return; }
+    var st = A.state;
+    if (!st.onboarded && route.fn !== "welcome" && route.fn !== "resume") { A.go("/welcome", { replace: true }); return; }
+    if (st.onboarded && route.fn === "welcome") { A.go("/", { replace: true }); return; }
+    if (route.fn !== "resume") A.rs = null;
+    if (!keep) A.loaderTok++;
+
+    var out;
+    try { out = A.screens[route.fn]({ params: params, entering: !keep }); }
+    catch (err) { if (window.console) console.error(err); out = { html: errorCard() }; }
+    if (out.redirect) { A.go(out.redirect, { replace: true }); return; }
+
+    A.route = { path: path, route: route, params: params, back: out.back || "/" };
+    var view = $("#view"), y = window.scrollY;
+    view.classList.toggle("no-anim", keep);
+    view.innerHTML = out.html;
+
+    // yuqori panel
+    var tb = $("#topbar"), showBar = !route.tab && !route.bare;
+    if (showBar) {
+      var nativeBack = T.hasBack();
+      tb.innerHTML = (nativeBack ? "<span></span>" : '<button class="iconbtn" data-act="back" aria-label="Orqaga">' + U.icon("arrowLeft", 22) + "</button>") +
+        '<div class="ttl">' + U.esc(out.title || "") + "</div><span></span>";
+    }
+    tb.hidden = !showBar;
+    T.setBack(showBar ? goBack : null);
+
+    // pastki menyu
+    var tab = $("#tabbar");
+    tab.hidden = !route.tab;
+    document.body.classList.toggle("has-tabbar", !!route.tab);
+    each(document.querySelectorAll("#tabbar .tab"), function (b) {
+      if (route.tab && b.getAttribute("data-tab") === route.tab) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+
+    A.setDock(out.dock || "");
+    if (keep) window.scrollTo(0, y); else window.scrollTo(0, 0);
+    U.animateIn(view);
+    if (out.after) out.after(view);
+  }
+
+  /* ---------- umumiy harakatlar ---------- */
+  var ACT = (A.actions = A.actions || {});
+  ACT.go = function (el) { A.go(el.dataset.to, { replace: el.dataset.replace === "1" }); };
+  ACT.back = goBack;
+  ACT.start = function () { A.go("/resume"); };
+  ACT.demo = function () { A.loadDemo(); T.haptic("success"); A.go("/", { replace: true }); };
+  ACT.reset = function () {
+    T.confirm("Barcha ma'lumotlar o'chiriladi. Davom etasizmi?", function (ok) {
+      if (!ok) return;
+      A.reset();
+      T.haptic("success");
+      A.go("/welcome", { replace: true });
+    });
+  };
+  ACT["open-link"] = function (el) { T.open(el.getAttribute("data-url") || el.getAttribute("href")); };
+
+  function onClick(e) {
+    var el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!el) return;
+    var fn = A.actions[el.getAttribute("data-act")];
+    if (!fn) return;
+    e.preventDefault();
+    fn(el, e);
+  }
+  function onInput(e) {
+    var t = e.target, f = t && t.getAttribute ? t.getAttribute("data-field") : null;
+    if (!f) return;
+    A.draft[f] = t.value;
+    var cb = A.onInput[f];
+    if (cb) cb(t.value, t);
+  }
+
+  /* ---------- ishga tushirish ---------- */
+  function boot() {
+    T.init();
+    T.applyTheme();
+    if (/[?&]demo=1/.test(location.search)) {
+      A.loadDemo();
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+    }
+    A.stack = [location.hash || "#/"];
+    $("#tabbar").innerHTML = '<div class="tabs">' + TABS.map(function (t) {
+      return '<button class="tab" data-act="go" data-to="' + t.to + '" data-replace="1" data-tab="' + t.k + '">' + U.icon(t.ic, 22) + "<span>" + t.t + "</span></button>";
+    }).join("") + "</div>";
+    window.addEventListener("hashchange", onHash);
+    document.addEventListener("click", onClick);
+    document.addEventListener("input", onInput);
+    render();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
